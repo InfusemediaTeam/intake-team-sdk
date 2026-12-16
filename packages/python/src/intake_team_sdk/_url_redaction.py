@@ -21,7 +21,8 @@ def without_download_urls(error: Exception, attachments: Sequence[TaskAttachment
     HTTP clients often name the URL they failed on, and the message goes to
     stderr or to the requester, while whoever reads a signed URL can read the
     file. A safety net for a URL quoted as it was sent, not a licence to quote
-    one: a client that re-encodes or shortens it is not recognised.
+    one: a client that re-encodes or shortens it, or quotes a single query
+    parameter, is not recognised.
     """
     message = error.message if isinstance(error, TaskError) else str(error)
     safe = message
@@ -41,11 +42,12 @@ def without_download_urls(error: Exception, attachments: Sequence[TaskAttachment
 
 
 def _revealing_parts(url: str) -> list[str]:
-    """The whole URL, and the path and query some clients quote on their own."""
+    """
+    The whole URL, and the path and query some clients quote on their own. The
+    query goes without its `?`, so it is found with or without one.
+    """
     match = _AFTER_HOST.match(url)
     after_host = match.group(1) if match is not None else ""
-    _, mark, query = after_host.partition("?")
+    _, _, query = after_host.partition("?")
 
-    return [
-        part for part in (url, url.split("#")[0], after_host, mark + query) if len(part) > 1
-    ]
+    return [part for part in (url, url.split("#")[0], after_host, query) if len(part) > 1]

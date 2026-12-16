@@ -159,8 +159,8 @@
         },
         "fileName": {
           "type": "string",
-          "description": "A bare file name: no slash, backslash or control character.",
-          "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])",
+          "description": "A bare file name: no slash, backslash or control character, and not . or .., which name a directory.",
+          "pattern": "^(?!\\.{1,2}(?![\\s\\S]))[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])",
           "minLength": 1,
           "maxLength": 255
         },

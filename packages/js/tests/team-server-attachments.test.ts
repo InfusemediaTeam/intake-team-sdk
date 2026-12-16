@@ -152,6 +152,7 @@ describe('attachments', () => {
     ['the whole link', ATTACHMENT.downloadUrl],
     ['its path and query', '/placeholder?signature=placeholder-one'],
     ['its query', '?signature=placeholder-one'],
+    ['its query without the question mark', 'signature=placeholder-one'],
   ] as const) {
     it(`keeps ${label} out of the log when a team's error quotes it`, async () => {
       const client = await connect({

@@ -93,7 +93,7 @@ export interface ITaskRequester {
 export interface ITaskAttachment {
   /** Stable across retries of the same request and unique within a call, so a department can recognise a file it has already uploaded. */
   readonly id: string;
-  /** A bare file name: no slash, backslash or control character. */
+  /** A bare file name: no slash, backslash or control character, and not . or .., which name a directory. */
   readonly fileName: string;
   /** MIME type, e.g. image/png. Which types are allowed is the host's policy. */
   readonly contentType: string;
@@ -503,8 +503,9 @@ export const TOOL_CONTRACTS: readonly IToolContract[] = [
             fileName: {
               type: 'string',
               description:
-                'A bare file name: no slash, backslash or control character.',
-              pattern: '^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])',
+                'A bare file name: no slash, backslash or control character, and not . or .., which name a directory.',
+              pattern:
+                '^(?!\\.{1,2}(?![\\s\\S]))[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])',
               minLength: 1,
               maxLength: 255,
             },

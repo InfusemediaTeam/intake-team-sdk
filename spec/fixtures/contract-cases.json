@@ -514,6 +514,45 @@
       }
     },
     {
+      "name": "attachment named . like a directory",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": ".",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment named .. like a parent directory",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "..",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a name that starts with a dot",
+      "definition": "TaskAttachment",
+      "valid": true,
+      "value": {
+        "id": "file-1",
+        "fileName": ".env",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
       "name": "attachment with a content type that is not a MIME type",
       "definition": "TaskAttachment",
       "valid": false,

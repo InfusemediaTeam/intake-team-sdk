@@ -120,6 +120,7 @@ class AttachmentsTest(unittest.IsolatedAsyncioTestCase):
             ATTACHMENT["downloadUrl"],
             "/placeholder?signature=placeholder-one",
             "?signature=placeholder-one",
+            "signature=placeholder-one",
         ):
             with self.subTest(quoted):
 

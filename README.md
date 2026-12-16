@@ -89,7 +89,7 @@ required:
 | Field         | Value                                                                                          |
 | ------------- | ---------------------------------------------------------------------------------------------- |
 | `id`          | 1–128 characters, stable across retries of the same request, unique within a call              |
-| `fileName`    | 1–255 characters, no `/`, `\` or control characters                                           |
+| `fileName`    | 1–255 characters, no `/`, `\` or control characters, and not `.` or `..`                     |
 | `contentType` | A MIME type, at most 255 characters. Which types are allowed is the host's policy              |
 | `sizeBytes`   | An integer from 1 to 26214400 (25 MB)                                                          |
 | `downloadUrl` | An `http(s)` URL, at most 4096 characters. Production uses `https`; `http` is for local development only |
@@ -106,17 +106,17 @@ files will not reach you. `contractVersion` cannot tell it that: it becomes `2.1
 just by upgrading the SDK, even if your `createTask` ignores `attachments`.
 
 ```ts
-createTask: async (input) => {
+createTask: async (input, { signal }) => {
   const task = await findOrCreateTask(input); // idempotent on input.idempotencyKey
-  const uploaded = await uploadedFileIds(task); // from your own storage or tracker
+  const handled = await handledFileIds(task); // from your own storage or tracker
 
   for (const file of input.attachments ?? []) {
-    if (uploaded.has(file.id)) continue; // a retry: this file is already there
+    if (handled.has(file.id)) continue; // a retry: this file is already dealt with
 
-    const response = await fetch(file.downloadUrl).catch(() => null);
+    const response = await fetch(file.downloadUrl, { signal }).catch(() => null);
 
-    if (!response?.ok) {
-      // Names the file, never the URL.
+    if (!response || isTemporary(response.status, file)) {
+      // Names the file, never the URL. The retry brings a new link.
       throw new TaskError(
         'DESTINATION_UNAVAILABLE',
         `Could not read ${file.fileName}`,
@@ -124,12 +124,39 @@ createTask: async (input) => {
       );
     }
 
-    await uploadFile(task, file, await response.arrayBuffer()); // records file.id
+    // Each records file.id as handled. `uploadFile` answers false when the
+    // tracker refuses the file for good, e.g. for its type or size.
+    const attached =
+      response.ok &&
+      (await uploadFile(task, file, await response.arrayBuffer(), signal));
+
+    if (!attached) await noteMissingFile(task, file, signal);
   }
 
   return { task };
 },
 ```
+
+```ts
+/** Whether a retry, which brings a new link, may still succeed. */
+const isTemporary = (status: number, file: ITaskAttachment): boolean =>
+  status === 429 ||
+  status >= 500 ||
+  (status >= 400 && Date.now() >= Date.parse(file.expiresAt));
+```
+
+By the time a file fails, the task already exists. If every failure were
+retryable, one file that can never be read would fail every retry, and the
+requester would never get the task. So tell the two kinds apart:
+
+| What happened                                                                    | What to do                                                                                          |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| A network error, `429`, `5xx`, or the link has expired                           | Throw a retryable `TaskError`                                                                       |
+| Any other `4xx` before `expiresAt`, or the tracker refuses the file for good     | Note the missing file on the task, record its `id` as handled, and go on to return the task         |
+
+Judge by `expiresAt`, not by the status alone: storage may answer `403` both for
+an expired link and for a file that is gone. The contract has no way yet to
+report a skipped file to the host, so the note on the task is what tells people.
 
 Your department's duties:
 
@@ -138,6 +165,10 @@ Your department's duties:
 - **Never log or store `downloadUrl`.** Whoever has it can read the file. The SDK
   redacts this call's links from errors your `createTask` throws, but only where a
   link is quoted as it was sent, and it cannot see your own logs.
+- **Finish within the host's create timeout**, downloads and uploads included.
+  Agree on it with the host before you set `acceptsAttachments`.
+- **Stop when the host gives up.** Pass `context.signal` to downloads and uploads:
+  a retry with the same key waits until your `createTask` settles.
 - **Do not upload the same file twice on a retry.** Recognise a file by its `id`.
   The host sends new URLs on every attempt, so never compare attachments by URL.
 - **Treat `fileName` and `contentType` as the requester's claims**, not as facts

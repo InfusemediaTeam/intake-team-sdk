@@ -99,7 +99,7 @@ class TaskAttachment(TypedDict):
     id: str
     """Stable across retries of the same request and unique within a call, so a department can recognise a file it has already uploaded."""
     fileName: str
-    """A bare file name: no slash, backslash or control character."""
+    """A bare file name: no slash, backslash or control character, and not . or .., which name a directory."""
     contentType: str
     """MIME type, e.g. image/png. Which types are allowed is the host's policy."""
     sizeBytes: int
@@ -684,8 +684,8 @@ TOOL_CONTRACTS: list[dict[str, Any]] = json.loads(
             },
             "fileName": {
               "type": "string",
-              "description": "A bare file name: no slash, backslash or control character.",
-              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])",
+              "description": "A bare file name: no slash, backslash or control character, and not . or .., which name a directory.",
+              "pattern": "^(?!\\.{1,2}(?![\\s\\S]))[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])",
               "minLength": 1,
               "maxLength": 255
             },
