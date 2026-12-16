@@ -1,4 +1,5 @@
 import type { IIntakeDraft } from '../contract/contract.types';
+import { isRecord } from '../record/record.helper';
 
 /** A present, non-blank value. Blank and absent mean the same thing here. */
 export function filled(value: string | null | undefined): boolean {
@@ -73,10 +74,6 @@ export function includesAny(
   phrases: readonly string[],
 ): boolean {
   return phrases.some((phrase) => haystack.includes(phrase));
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
