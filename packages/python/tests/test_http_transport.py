@@ -20,7 +20,7 @@ import uvicorn
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from example_team import EXAMPLE_TEAM, READY_DRAFT, example_team
+from example_team import EXAMPLE_TEAM, READY_DRAFT, create_args, example_team
 from intake_team_sdk import (
     CREATE_TASK_TOOL,
     GET_TASK_STATUS_TOOL,
@@ -234,6 +234,37 @@ class HttpTransportTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.content, UNAUTHORIZED_BODY)
 
+    async def test_takes_a_long_draft_with_20_attachments_at_their_limits(self) -> None:
+        link = "https://files.example.com/placeholder?signature="
+        call = create_args(
+            draft={
+                **READY_DRAFT,
+                "fieldValues": {
+                    **READY_DRAFT["fieldValues"],
+                    **{f"f{index}": "x" * 5000 for index in range(40)},
+                },
+            },
+            attachments=[
+                {
+                    "id": f"file-{index}",
+                    "fileName": "n" * 255,
+                    "contentType": "image/png",
+                    "sizeBytes": 26214400,
+                    "downloadUrl": link + "x" * (4096 - len(link)),
+                    "expiresAt": "2026-10-28T09:15:00.000Z",
+                }
+                for index in range(20)
+            ],
+        )
+
+        # Over the 256 KB that bounded a call before attachments.
+        self.assertGreater(len(json.dumps(call)), 256 * 1024)
+
+        async with self.client(token(scopes=["intake:create"], subject="user-1")) as session:
+            result = await session.call_tool(CREATE_TASK_TOOL, call)
+
+        self.assertFalse(result.isError)
+
     async def test_answers_a_malformed_body_as_json_rpc(self) -> None:
         authorized = {"content-type": "application/json", "authorization": f"Bearer {token()}"}
         malformed = {
@@ -243,7 +274,7 @@ class HttpTransportTest(unittest.IsolatedAsyncioTestCase):
         }
 
         unreadable = await self.post(authorized, b"{not json")
-        too_large = await self.post(authorized, b'{"padding":"' + b"x" * (256 * 1024) + b'"}')
+        too_large = await self.post(authorized, b'{"padding":"' + b"x" * (512 * 1024) + b'"}')
 
         self.assertEqual((unreadable.status_code, unreadable.json()), (400, malformed))
         self.assertEqual((too_large.status_code, too_large.json()), (413, malformed))

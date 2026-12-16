@@ -6,9 +6,9 @@ from __future__ import annotations
 import json
 from typing import Any, Literal, NotRequired, TypedDict
 
-SDK_VERSION = "2.0.0"
+SDK_VERSION = "2.1.0"
 
-CONTRACT_VERSION = "2.0"
+CONTRACT_VERSION = "2.1"
 
 RESERVED_TOOL_PREFIX = "intake_"
 
@@ -37,6 +37,8 @@ class TeamDescriptor(TypedDict):
     team: TeamIdentity
     fields: list[TeamField]
     readinessNotes: list[str]
+    acceptsAttachments: NotRequired[bool]
+    """Whether creation uses the files in CreateTaskInput.attachments. Missing means false: contractVersion alone does not say so, because it follows the SDK version."""
 
 
 NullableText = str | None
@@ -92,11 +94,29 @@ class TaskRequester(TypedDict):
     email: NullableText
 
 
+class TaskAttachment(TypedDict):
+    """One file the requester attached. The host stores it and sends a temporary link; the department downloads it before expiresAt."""
+    id: str
+    """Stable across retries of the same request and unique within a call, so a department can recognise a file it has already uploaded."""
+    fileName: str
+    """A bare file name: no slash, backslash or control character."""
+    contentType: str
+    """MIME type, e.g. image/png. Which types are allowed is the host's policy."""
+    sizeBytes: int
+    """Size in bytes, at most 25 MB."""
+    downloadUrl: str
+    """Temporary signed http(s) link to the file; https in production, http for local development only. Whoever has it can read the file, so never log or store it. It differs on every attempt, so never compare attachments by it."""
+    expiresAt: str
+    """ISO-8601 date-time with a time zone, when downloadUrl stops working."""
+
+
 class CreateTaskInput(TypedDict):
     idempotencyKey: str
     """Stable for every attempt at one request. A department must return the same task for a key it has already created."""
     draft: IntakeDraft
     requester: TaskRequester
+    attachments: NotRequired[list[TaskAttachment]]
+    """The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones."""
 
 
 class TaskReference(TypedDict):
@@ -207,6 +227,10 @@ TOOL_CONTRACTS: list[dict[str, Any]] = json.loads(
             "maxLength": 500
           },
           "maxItems": 10
+        },
+        "acceptsAttachments": {
+          "type": "boolean",
+          "description": "Whether creation uses the files in CreateTaskInput.attachments. Missing means false: contractVersion alone does not say so, because it follows the SDK version."
         }
       },
       "definitions": {
@@ -557,6 +581,14 @@ TOOL_CONTRACTS: list[dict[str, Any]] = json.loads(
         },
         "requester": {
           "$ref": "#/definitions/TaskRequester"
+        },
+        "attachments": {
+          "type": "array",
+          "description": "The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones.",
+          "items": {
+            "$ref": "#/definitions/TaskAttachment"
+          },
+          "maxItems": 20
         }
       },
       "definitions": {
@@ -631,6 +663,57 @@ TOOL_CONTRACTS: list[dict[str, Any]] = json.loads(
             "string",
             "null"
           ]
+        },
+        "TaskAttachment": {
+          "type": "object",
+          "description": "One file the requester attached. The host stores it and sends a temporary link; the department downloads it before expiresAt.",
+          "required": [
+            "id",
+            "fileName",
+            "contentType",
+            "sizeBytes",
+            "downloadUrl",
+            "expiresAt"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Stable across retries of the same request and unique within a call, so a department can recognise a file it has already uploaded.",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "fileName": {
+              "type": "string",
+              "description": "A bare file name: no slash, backslash or control character.",
+              "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "contentType": {
+              "type": "string",
+              "description": "MIME type, e.g. image/png. Which types are allowed is the host's policy.",
+              "pattern": "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+(?:[ \\t]*;[ -~]*)?(?![\\s\\S])",
+              "maxLength": 255
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "description": "Size in bytes, at most 25 MB.",
+              "minimum": 1,
+              "maximum": 26214400
+            },
+            "downloadUrl": {
+              "type": "string",
+              "description": "Temporary signed http(s) link to the file; https in production, http for local development only. Whoever has it can read the file, so never log or store it. It differs on every attempt, so never compare attachments by it.",
+              "pattern": "^https?://[A-Za-z0-9\\[][!-~]*(?![\\s\\S])",
+              "maxLength": 4096
+            },
+            "expiresAt": {
+              "type": "string",
+              "description": "ISO-8601 date-time with a time zone, when downloadUrl stops working.",
+              "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+              "maxLength": 64
+            }
+          }
         },
         "TaskRequester": {
           "type": "object",

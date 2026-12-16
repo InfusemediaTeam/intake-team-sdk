@@ -1,8 +1,8 @@
 // Generated from spec/ and the package.json version by scripts/generate-contract.mjs. Do not edit.
 
-export const SDK_VERSION = '2.0.0';
+export const SDK_VERSION = '2.1.0';
 
-export const CONTRACT_VERSION = '2.0';
+export const CONTRACT_VERSION = '2.1';
 
 export const RESERVED_TOOL_PREFIX = 'intake_';
 
@@ -35,6 +35,8 @@ export interface ITeamDescriptor {
   readonly team: ITeamIdentity;
   readonly fields: readonly ITeamField[];
   readonly readinessNotes: readonly string[];
+  /** Whether creation uses the files in CreateTaskInput.attachments. Missing means false: contractVersion alone does not say so, because it follows the SDK version. */
+  readonly acceptsAttachments?: boolean;
 }
 
 export type NullableText = string | null;
@@ -87,11 +89,29 @@ export interface ITaskRequester {
   readonly email: NullableText;
 }
 
+/** One file the requester attached. The host stores it and sends a temporary link; the department downloads it before expiresAt. */
+export interface ITaskAttachment {
+  /** Stable across retries of the same request and unique within a call, so a department can recognise a file it has already uploaded. */
+  readonly id: string;
+  /** A bare file name: no slash, backslash or control character. */
+  readonly fileName: string;
+  /** MIME type, e.g. image/png. Which types are allowed is the host's policy. */
+  readonly contentType: string;
+  /** Size in bytes, at most 25 MB. */
+  readonly sizeBytes: number;
+  /** Temporary signed http(s) link to the file; https in production, http for local development only. Whoever has it can read the file, so never log or store it. It differs on every attempt, so never compare attachments by it. */
+  readonly downloadUrl: string;
+  /** ISO-8601 date-time with a time zone, when downloadUrl stops working. */
+  readonly expiresAt: string;
+}
+
 export interface ICreateTaskInput {
   /** Stable for every attempt at one request. A department must return the same task for a key it has already created. */
   readonly idempotencyKey: string;
   readonly draft: IIntakeDraft;
   readonly requester: ITaskRequester;
+  /** The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones. */
+  readonly attachments?: readonly ITaskAttachment[];
 }
 
 export interface ITaskReference {
@@ -201,6 +221,11 @@ export const TOOL_CONTRACTS: readonly IToolContract[] = [
           type: 'array',
           items: { type: 'string', maxLength: 500 },
           maxItems: 10,
+        },
+        acceptsAttachments: {
+          type: 'boolean',
+          description:
+            'Whether creation uses the files in CreateTaskInput.attachments. Missing means false: contractVersion alone does not say so, because it follows the SDK version.',
         },
       },
       definitions: {
@@ -406,6 +431,13 @@ export const TOOL_CONTRACTS: readonly IToolContract[] = [
         },
         draft: { $ref: '#/definitions/IntakeDraft' },
         requester: { $ref: '#/definitions/TaskRequester' },
+        attachments: {
+          type: 'array',
+          description:
+            'The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones.',
+          items: { $ref: '#/definitions/TaskAttachment' },
+          maxItems: 20,
+        },
       },
       definitions: {
         IntakeCoreFields: {
@@ -448,6 +480,65 @@ export const TOOL_CONTRACTS: readonly IToolContract[] = [
           },
         },
         NullableText: { type: ['string', 'null'] },
+        TaskAttachment: {
+          type: 'object',
+          description:
+            'One file the requester attached. The host stores it and sends a temporary link; the department downloads it before expiresAt.',
+          required: [
+            'id',
+            'fileName',
+            'contentType',
+            'sizeBytes',
+            'downloadUrl',
+            'expiresAt',
+          ],
+          properties: {
+            id: {
+              type: 'string',
+              description:
+                'Stable across retries of the same request and unique within a call, so a department can recognise a file it has already uploaded.',
+              minLength: 1,
+              maxLength: 128,
+            },
+            fileName: {
+              type: 'string',
+              description:
+                'A bare file name: no slash, backslash or control character.',
+              pattern: '^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]+(?![\\s\\S])',
+              minLength: 1,
+              maxLength: 255,
+            },
+            contentType: {
+              type: 'string',
+              description:
+                "MIME type, e.g. image/png. Which types are allowed is the host's policy.",
+              pattern:
+                '^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+(?:[ \\t]*;[ -~]*)?(?![\\s\\S])',
+              maxLength: 255,
+            },
+            sizeBytes: {
+              type: 'integer',
+              description: 'Size in bytes, at most 25 MB.',
+              minimum: 1,
+              maximum: 26214400,
+            },
+            downloadUrl: {
+              type: 'string',
+              description:
+                'Temporary signed http(s) link to the file; https in production, http for local development only. Whoever has it can read the file, so never log or store it. It differs on every attempt, so never compare attachments by it.',
+              pattern: '^https?://[A-Za-z0-9\\[][!-~]*(?![\\s\\S])',
+              maxLength: 4096,
+            },
+            expiresAt: {
+              type: 'string',
+              description:
+                'ISO-8601 date-time with a time zone, when downloadUrl stops working.',
+              pattern:
+                '^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])',
+              maxLength: 64,
+            },
+          },
+        },
         TaskRequester: {
           type: 'object',
           description:

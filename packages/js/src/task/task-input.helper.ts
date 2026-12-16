@@ -1,9 +1,14 @@
 import type {
   ICreateTaskInput,
+  ITaskAttachment,
   ITaskReference,
   ITaskStatus,
   ITaskStatusResult,
 } from '../contract/contract.types';
+import {
+  MAX_ATTACHMENTS,
+  malformedAttachmentField,
+} from '../contract/contract-input';
 import { isTaskReference, isTaskStatus } from '../contract/contract-output';
 import { toIntakeDraft } from '../draft/draft.helper';
 import { TaskError } from './task-error';
@@ -17,16 +22,21 @@ const MAX_TASK_IDS = 50;
 
 const MAX_TASK_ID_LENGTH = 256;
 
+/** `attachments` is optional for a team's own code, but a handler always gets a list. */
+export type IParsedCreateTaskInput = ICreateTaskInput &
+  Required<Pick<ICreateTaskInput, 'attachments'>>;
+
 /**
  * Reads `intake_create_task` arguments.
  *
  * Strict where a draft is lenient: a draft that cannot be read only fails
  * readiness, but a task created without a stable key or a requester cannot be
- * deduplicated or attributed, so either one refuses the call.
+ * deduplicated or attributed, so either one refuses the call. So does a
+ * malformed attachment: dropping it would lose a file without a word.
  *
  * @throws TaskError `INVALID_INPUT`.
  */
-export function toCreateTaskInput(args: unknown): ICreateTaskInput {
+export function toCreateTaskInput(args: unknown): IParsedCreateTaskInput {
   const source = isRecord(args) ? args : {};
   const requester = isRecord(source.requester) ? source.requester : {};
   const { idempotencyKey } = source;
@@ -64,7 +74,60 @@ export function toCreateTaskInput(args: unknown): ICreateTaskInput {
     idempotencyKey,
     draft: toIntakeDraft(source),
     requester: { userId, email },
+    attachments: toAttachments(source.attachments),
   };
+}
+
+/**
+ * The call's files, or an empty list when it names none.
+ *
+ * A refusal says which file and field, never the value, which may be a signed
+ * URL. A repeated id is refused too: a department recognises a file it already
+ * uploaded by its id, so it would skip the second one.
+ */
+function toAttachments(value: unknown): readonly ITaskAttachment[] {
+  if (value === undefined) return [];
+
+  if (!Array.isArray(value) || value.length > MAX_ATTACHMENTS) {
+    throw new TaskError(
+      'INVALID_INPUT',
+      `attachments must list at most ${MAX_ATTACHMENTS} files`,
+    );
+  }
+
+  const seen = new Set<string>();
+
+  return value.map((item: unknown, index) => {
+    if (!isRecord(item)) {
+      throw new TaskError(
+        'INVALID_INPUT',
+        `attachments[${index}] must be an object`,
+      );
+    }
+
+    const field = malformedAttachmentField(item);
+
+    if (field !== null) {
+      throw new TaskError(
+        'INVALID_INPUT',
+        `attachments[${index}].${field} is missing or malformed`,
+      );
+    }
+
+    const { id, fileName, contentType, sizeBytes, downloadUrl, expiresAt } =
+      item as unknown as ITaskAttachment;
+
+    if (seen.has(id)) {
+      throw new TaskError(
+        'INVALID_INPUT',
+        `attachments[${index}].id repeats an earlier attachment's id`,
+      );
+    }
+
+    seen.add(id);
+
+    return { id, fileName, contentType, sizeBytes, downloadUrl, expiresAt };
+  });
 }
 
 /** @throws TaskError `INVALID_INPUT`. */

@@ -23,7 +23,7 @@ It knows nothing about any particular department, and nothing about Jira.
 
 | Area           | Exports                                                                                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contract       | `INTAKE_CONTRACT_VERSION` (`2.0`), the five tool names, `CONTRACT_TOOL_NAMES`, `CONTRACT_TOOL_PREFIX`, `READ_SCOPE`/`CREATE_SCOPE`, `TOOL_CONTRACTS` (each tool's input/output schema), and the generated types    |
+| Contract       | `INTAKE_CONTRACT_VERSION` (`2.1`), the five tool names, `CONTRACT_TOOL_NAMES`, `CONTRACT_TOOL_PREFIX`, `READ_SCOPE`/`CREATE_SCOPE`, `TOOL_CONTRACTS` (each tool's input/output schema), and the generated types    |
 | Server         | `createTeamServer(definition, { caller })` — one `ITeamDefinition` published as an MCP server                                                                 |
 | Transports     | `runStdioTeamServer(definition)`, `runHttpTeamServer(definition, { port, auth })`                                                                             |
 | Authentication | HS256 service tokens: `verifyServiceToken`, `signServiceToken`, `taskIdsDigest`, `ServiceTokenError`, `serviceAuthFromEnv(prefix)`; enforced by the HTTP transport |
@@ -61,10 +61,10 @@ calls these tools itself and must **never** expose them to a model.
 
 | Tool                                  | Takes                                       | Returns                                             | Required |
 | ------------------------------------- | ------------------------------------------- | --------------------------------------------------- | -------- |
-| `intake_get_team_descriptor`          | —                                           | identity, fields, readiness notes                   | yes      |
+| `intake_get_team_descriptor`          | —                                           | identity, fields, readiness notes, `acceptsAttachments?` | yes      |
 | `intake_validate_definition_of_ready` | `{ draft }`                                 | `{ ready, blockers[], warnings[] }`                 | yes      |
 | `intake_render_ticket`                | `{ draft }`                                 | `{ description, summary? }` — the requester preview | yes      |
-| `intake_create_task`                  | `{ idempotencyKey, draft, requester }`      | `{ task: { id, displayKey, url, location } }`       | yes      |
+| `intake_create_task`                  | `{ idempotencyKey, draft, requester, attachments? }` | `{ task: { id, displayKey, url, location } }`       | yes      |
 | `intake_get_task_status`              | `{ taskIds }` (1–50)                        | `{ statuses: [{ taskId, category, label, assignee, lastChangedAt }] }` | no |
 
 - `requester` is `{ userId, email }` (`email` a string or `null`, never absent), resolved by the host from its own records.
@@ -74,6 +74,77 @@ calls these tools itself and must **never** expose them to a model.
 - `category` is one of `todo`, `in_progress`, `done`; `label` is the
   department's own wording. A status for an id the department does not know is
   left out.
+- `attachments` lists the files the requester attached; see
+  [Attachments](#attachments).
+
+### Attachments
+
+The host keeps each file in its own private storage and sends a temporary signed
+link. Your `createTask` downloads the file and uploads it to your tracker; the
+SDK neither downloads files nor checks whether a link has expired.
+
+`attachments` is an optional array of at most 20 items. Every field of an item is
+required:
+
+| Field         | Value                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `id`          | 1–128 characters, stable across retries of the same request, unique within a call              |
+| `fileName`    | 1–255 characters, no `/`, `\` or control characters                                           |
+| `contentType` | A MIME type, at most 255 characters. Which types are allowed is the host's policy              |
+| `sizeBytes`   | An integer from 1 to 26214400 (25 MB)                                                          |
+| `downloadUrl` | An `http(s)` URL, at most 4096 characters. Production uses `https`; `http` is for local development only |
+| `expiresAt`   | ISO-8601 date-time with a time zone, e.g. `2026-10-28T09:15:00.000Z`                           |
+
+These are contract ceilings; the host enforces lower limits. A malformed
+`attachments` value, a malformed item or a repeated `id` refuses the whole call
+with `INVALID_INPUT`, so a file is never dropped silently. When the host sends no
+`attachments`, your handler gets an empty list.
+
+**Set `acceptsAttachments: true` in your descriptor once your `createTask` handles
+files.** Missing means `false`, and the host uses it to warn the requester that
+files will not reach you. `contractVersion` cannot tell it that: it becomes `2.1`
+just by upgrading the SDK, even if your `createTask` ignores `attachments`.
+
+```ts
+createTask: async (input) => {
+  const task = await findOrCreateTask(input); // idempotent on input.idempotencyKey
+  const uploaded = await uploadedFileIds(task); // from your own storage or tracker
+
+  for (const file of input.attachments ?? []) {
+    if (uploaded.has(file.id)) continue; // a retry: this file is already there
+
+    const response = await fetch(file.downloadUrl).catch(() => null);
+
+    if (!response?.ok) {
+      // Names the file, never the URL.
+      throw new TaskError(
+        'DESTINATION_UNAVAILABLE',
+        `Could not read ${file.fileName}`,
+        true,
+      );
+    }
+
+    await uploadFile(task, file, await response.arrayBuffer()); // records file.id
+  }
+
+  return { task };
+},
+```
+
+Your department's duties:
+
+- **Download before `expiresAt`.** Download while creating the task; do not queue
+  the link for later.
+- **Never log or store `downloadUrl`.** Whoever has it can read the file. The SDK
+  redacts this call's links from errors your `createTask` throws, but only where a
+  link is quoted as it was sent, and it cannot see your own logs.
+- **Do not upload the same file twice on a retry.** Recognise a file by its `id`.
+  The host sends new URLs on every attempt, so never compare attachments by URL.
+- **Treat `fileName` and `contentType` as the requester's claims**, not as facts
+  about the content.
+
+Over HTTP a request body may be at most 512 KB. Files are not part of it, only
+their links.
 
 ### Errors
 
@@ -111,9 +182,9 @@ still waiting with the same key starts it again rather than sharing the abort; a
 Both SDKs install straight from this public repository at a Git tag. Nothing is
 published to npm or PyPI.
 
-> **Not tagged yet:** the newest tag is `v1.3.1`, which is the 1.x contract.
-> Until `v2.0.0` is cut, the commands below fail; pin a commit (`#<sha>` for
-> npm, `@<sha>` for pip) instead.
+> The commands below install `v2.0.0`, which has no attachments. `v2.1.0` is not
+> tagged yet; to try 2.1 before it is, pin a commit (`#<sha>` for npm, `@<sha>`
+> for pip).
 
 JavaScript/TypeScript — the source is in `packages/js/`, but the npm manifest
 stays at the repository root: npm installs a Git dependency from the root and
@@ -329,11 +400,25 @@ In a stdio server stdout is the protocol: write diagnostics to stderr.
 | Readiness re-check before creation; concurrent-duplicate merging  | ✅  |            |
 | Error results, and hiding unexpected errors                       | ✅  |            |
 | Draft parsing, readiness bookkeeping, markdown primitives         | ✅  |            |
+| Checking attachment metadata                                      | ✅  |            |
 | Identity, fields, readiness rules, ticket template                |     | ✅         |
 | Creating the task — destination, formatting, notifications        |     | ✅         |
 | Idempotency across restarts, in its own storage                   |     | ✅         |
+| Downloading attachments and uploading each one once               |     | ✅         |
 | Status lookup and its wording                                     |     | ✅         |
 | Its own credentials and environment variables                     |     | ✅         |
+
+## What's new in 2.1
+
+2.1 only adds to 2.0. No migration is needed: existing department code compiles
+and runs unchanged, and 2.0 and 2.1 hosts and servers work together.
+
+- `intake_create_task` takes optional `attachments`
+  ([Attachments](#attachments)); `ITaskAttachment` is exported.
+- The descriptor takes optional `acceptsAttachments`; missing means `false`. A 2.0
+  server ignores `attachments`, so a host should warn the requester whenever the
+  flag is not `true`.
+- The HTTP transport accepts bodies up to 512 KB instead of 256 KB.
 
 ## Migrating from 1.x
 

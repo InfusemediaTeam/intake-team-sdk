@@ -16,6 +16,7 @@ from mcp.server.lowlevel import Server
 
 from ._contract_output import assert_contract_output
 from ._generated import SDK_VERSION, TOOL_CONTRACTS, CreateTaskInput, CreateTaskResult
+from ._url_redaction import without_download_urls
 from .contract import (
     CONTRACT_TOOL_PREFIX,
     CREATE_SCOPE,
@@ -232,10 +233,16 @@ async def _create_task(
 
         return flight.result
     except Exception as error:
-        flight.error = error
+        # Redacted here, where this attempt's own URLs are known: a call that
+        # joined it carries different ones for the same files.
+        reported = without_download_urls(error, input.get("attachments", []))
+        flight.error = reported
         flight.settled = True
 
-        raise
+        if reported is error:
+            raise
+
+        raise reported from None
     finally:
         if pending.get(key) is flight:
             del pending[key]

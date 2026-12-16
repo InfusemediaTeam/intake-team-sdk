@@ -1,9 +1,8 @@
-import type {
-  ICreateTaskInput,
-  ICreateTaskResult,
-} from '../contract/contract.types';
+import type { ICreateTaskResult } from '../contract/contract.types';
 import { TaskError } from '../task/task-error';
+import type { IParsedCreateTaskInput } from '../task/task-input.helper';
 import { checkedTaskReference } from '../task/task-input.helper';
+import { withoutDownloadUrls } from '../task/url-redaction.helper';
 import type { ITaskCallContext, ITeamDefinition } from './team-definition';
 
 /**
@@ -39,7 +38,7 @@ const inFlight = new WeakMap<
  */
 export async function createTask(
   definition: ITeamDefinition,
-  input: ICreateTaskInput,
+  input: IParsedCreateTaskInput,
   context: ITaskCallContext,
 ): Promise<ICreateTaskResult> {
   if (context.caller && context.caller.subject !== input.requester.userId) {
@@ -98,10 +97,15 @@ export async function createTask(
   throw outcome.error;
 }
 
-/** The team's own creation, settled into an outcome rather than a rejection. */
+/**
+ * The team's own creation, settled into an outcome rather than a rejection.
+ *
+ * Download URLs are redacted here, where the attempt's own are known: a call
+ * that joined it carries different ones for the same files.
+ */
 async function attemptCreation(
   definition: ITeamDefinition,
-  input: ICreateTaskInput,
+  input: IParsedCreateTaskInput,
   context: ITaskCallContext,
 ): Promise<FlightOutcome> {
   try {
@@ -114,7 +118,7 @@ async function attemptCreation(
   } catch (error) {
     return {
       kind: context.signal.aborted ? 'abandoned' : 'failed',
-      error,
+      error: withoutDownloadUrls(error, input.attachments),
     };
   }
 }

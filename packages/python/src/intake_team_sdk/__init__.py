@@ -33,6 +33,7 @@ from .contract import (
     ReadinessVerdict,
     RenderedTicket,
     ServiceTokenClaims,
+    TaskAttachment,
     TaskReference,
     TaskRequester,
     TaskStatus,
@@ -65,7 +66,7 @@ from .stdio_transport import run_stdio_team_server
 from .task import TaskError
 from .team import TaskCallContext, TeamDefinition, TeamTool
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "CONTRACT_TOOL_NAMES",
@@ -94,6 +95,7 @@ __all__ = [
     "ServiceTokenClaims",
     "ServiceTokenError",
     "ServiceTokenOptions",
+    "TaskAttachment",
     "TaskCallContext",
     "TaskError",
     "TaskReference",

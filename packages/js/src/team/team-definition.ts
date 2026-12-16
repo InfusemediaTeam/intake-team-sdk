@@ -66,6 +66,11 @@ export interface ITeamDefinition {
    * merges concurrent calls with the same key inside one process, but only the
    * team's own storage can recognise a task created before a restart.
    *
+   * `input.attachments` is always a list here, empty when there are no files.
+   * Download each before its `expiresAt`, never log or store `downloadUrl`, and
+   * recognise a file already uploaded by its `id`: a retry brings new URLs. Set
+   * `acceptsAttachments` in the descriptor once files are handled.
+   *
    * Throw `TaskError` for a failure the requester should hear about.
    */
   createTask(
