@@ -213,17 +213,13 @@ still waiting with the same key starts it again rather than sharing the abort; a
 Both SDKs install straight from this public repository at a Git tag. Nothing is
 published to npm or PyPI.
 
-> The commands below install `v2.0.0`, which has no attachments. `v2.1.0` is not
-> tagged yet; to try 2.1 before it is, pin a commit (`#<sha>` for npm, `@<sha>`
-> for pip).
-
 JavaScript/TypeScript — the source is in `packages/js/`, but the npm manifest
 stays at the repository root: npm installs a Git dependency from the root and
 has no way to install from a subdirectory. The root `package.json` builds
 `packages/js/` and points `main` and `types` at its output:
 
 ```
-npm install git+https://github.com/InfusemediaTeam/intake-team-sdk.git#v2.0.0
+npm install git+https://github.com/InfusemediaTeam/intake-team-sdk.git#v2.1.0
 ```
 
 npm builds it from source on install (`prepare`). Node 24 or newer;
@@ -232,7 +228,7 @@ npm builds it from source on install (`prepare`). Node 24 or newer;
 Python 3.11 or newer — the package lives in `packages/python/`:
 
 ```
-pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.0.0#subdirectory=packages/python"
+pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.1.0#subdirectory=packages/python"
 ```
 
 ## A minimal department server
