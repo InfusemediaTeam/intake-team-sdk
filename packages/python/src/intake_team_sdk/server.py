@@ -6,16 +6,15 @@ import copy
 import inspect
 import json
 import sys
-import weakref
 from collections.abc import Callable, Sequence
 from typing import Any
 
-import anyio
 import mcp.types as types
 from mcp.server.lowlevel import Server
 
 from ._contract_output import assert_contract_output
-from ._generated import SDK_VERSION, TOOL_CONTRACTS, CreateTaskInput, CreateTaskResult
+from ._generated import SDK_VERSION, TOOL_CONTRACTS
+from ._task_creation import create_task
 from .contract import (
     CONTRACT_TOOL_PREFIX,
     CREATE_SCOPE,
@@ -31,7 +30,6 @@ from .service_token import ServiceCaller, task_ids_digest
 from .task import (
     TaskError,
     checked_statuses,
-    checked_task_reference,
     to_create_task_input,
     to_task_ids,
 )
@@ -40,24 +38,6 @@ from .team import TaskCallContext, TeamDefinition, TeamTool
 _INTERNAL_MESSAGE = "The department could not complete the request."
 
 CallerResolver = Callable[[Server[Any, Any]], ServiceCaller | None]
-
-
-class _Flight:
-    """One creation in flight, awaited by every concurrent call with its key."""
-
-    def __init__(self) -> None:
-        self.done = anyio.Event()
-        self.settled = False
-        self.result: CreateTaskResult | None = None
-        self.error: BaseException | None = None
-
-
-# Creations in flight per team and key, shared by every server built for the
-# same definition: a host's concurrent retries must meet here whichever server
-# object or HTTP request carries them.
-_in_flight: weakref.WeakKeyDictionary[TeamDefinition, dict[str, _Flight]] = (
-    weakref.WeakKeyDictionary()
-)
 
 
 def create_team_server(
@@ -158,7 +138,7 @@ async def _dispatch(
 
     if name == CREATE_TASK_TOOL:
         return _structured(
-            name, await _create_task(definition, to_create_task_input(args), context)
+            name, await create_task(definition, to_create_task_input(args), context)
         )
 
     if name == GET_TASK_STATUS_TOOL and definition.get_task_status is not None:
@@ -181,66 +161,6 @@ async def _dispatch(
         return types.CallToolResult(content=[types.TextContent(type="text", text=text)])
 
     raise TaskError("INVALID_INPUT", f"Unknown tool: {name}")
-
-
-async def _create_task(
-    definition: TeamDefinition, input: CreateTaskInput, context: TaskCallContext
-) -> CreateTaskResult:
-    """
-    The generic gates in front of a team's own `create_task`.
-
-    The requester must be the token's subject, so a host cannot be tricked into
-    filing a task under someone else by whatever wrote the arguments. The draft
-    must pass the team's own readiness check again: confirmation at the host is
-    a claim about the draft, and this is where it is checked.
-
-    Concurrent calls are merged by `idempotencyKey` alone, the contract's
-    identifier for one creation request, as the team's own storage recognises it.
-    """
-    if context.caller is not None and context.caller.subject != input["requester"]["userId"]:
-        raise TaskError("FORBIDDEN", "The requester does not match the authenticated caller")
-
-    verdict = definition.validate(input["draft"])
-
-    if not verdict.get("ready"):
-        raise TaskError("NOT_READY", "The draft does not meet the Definition of Ready")
-
-    pending = _in_flight.setdefault(definition, {})
-    key = input["idempotencyKey"]
-
-    while (running := pending.get(key)) is not None:
-        await running.done.wait()
-
-        if running.settled:
-            if running.error is not None:
-                raise running.error
-
-            assert running.result is not None
-
-            return running.result
-
-        # The call that owned the creation was cancelled before it settled, so
-        # nothing is known about the task; this call takes the creation over.
-
-    flight = _Flight()
-    pending[key] = flight
-
-    try:
-        result = await definition.create_task(input, context)
-        flight.result = {"task": checked_task_reference(result["task"])}
-        flight.settled = True
-
-        return flight.result
-    except Exception as error:
-        flight.error = error
-        flight.settled = True
-
-        raise
-    finally:
-        if pending.get(key) is flight:
-            del pending[key]
-
-        flight.done.set()
 
 
 def _required_scope(name: str, team_tools: Sequence[TeamTool]) -> str:

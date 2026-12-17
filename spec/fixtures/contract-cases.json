@@ -270,6 +270,1060 @@
         "exp": 1800000060,
         "jti": "token-1"
       }
+    },
+    {
+      "name": "attachment",
+      "definition": "TaskAttachment",
+      "valid": true,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment at every limit",
+      "definition": "TaskAttachment",
+      "valid": true,
+      "value": {
+        "id": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "fileName": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "contentType": "a/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "sizeBytes": 26214400,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholderxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expiresAt": "2026-10-28T11:15:00+02:00"
+      }
+    },
+    {
+      "name": "attachment of one byte with a non-ASCII name, a MIME parameter and a local http link",
+      "definition": "TaskAttachment",
+      "valid": true,
+      "value": {
+        "id": "file-1",
+        "fileName": "скриншот 🎫.txt",
+        "contentType": "text/plain; charset=utf-8",
+        "sizeBytes": 1,
+        "downloadUrl": "http://localhost:9000/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment from a later minor version with an extra property",
+      "definition": "TaskAttachment",
+      "valid": true,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z",
+        "somethingNew": true
+      }
+    },
+    {
+      "name": "attachment without id",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment without fileName",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment without contentType",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment without sizeBytes",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment without downloadUrl",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment without expiresAt",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder"
+      }
+    },
+    {
+      "name": "attachment with an empty id",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with an overlong id",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a non-string id",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": 1,
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with an empty file name",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with an overlong file name",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a slash in its file name",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "../screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a backslash in its file name",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "..\\screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a control character in its file name",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screen\u0000shot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a trailing newline in its file name",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png\n",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment named . like a directory",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": ".",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment named .. like a parent directory",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "..",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a name that starts with a dot",
+      "definition": "TaskAttachment",
+      "valid": true,
+      "value": {
+        "id": "file-1",
+        "fileName": ".env",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a content type that is not a MIME type",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with an overlong content type",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "a/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a trailing newline in its content type",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png\n",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "empty attachment",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 0,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment over 25 MB",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 26214401,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a fractional size",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 1.5,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a size in a string",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": "48213",
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a non-http link",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "ftp://files.example.com/placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a link without a host",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https:///placeholder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with an overlong link",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholderxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a space in its link",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/place holder",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with a trailing newline in its link",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder\n",
+        "expiresAt": "2026-10-28T09:15:00.000Z"
+      }
+    },
+    {
+      "name": "attachment with an expiry that is not a date-time",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "soon"
+      }
+    },
+    {
+      "name": "attachment with an expiry without a time zone",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-10-28T09:15:00"
+      }
+    },
+    {
+      "name": "attachment with an expiry in an impossible month",
+      "definition": "TaskAttachment",
+      "valid": false,
+      "value": {
+        "id": "file-1",
+        "fileName": "screenshot.png",
+        "contentType": "image/png",
+        "sizeBytes": 48213,
+        "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+        "expiresAt": "2026-13-28T09:15:00Z"
+      }
+    },
+    {
+      "name": "create input with an attachment",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": [
+          {
+            "id": "file-1",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create input with no attachments",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": []
+      }
+    },
+    {
+      "name": "create input with 20 attachments",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": [
+          {
+            "id": "file-1",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-2",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-3",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-4",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-5",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-6",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-7",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-8",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-9",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-10",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-11",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-12",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-13",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-14",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-15",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-16",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-17",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-18",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-19",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-20",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create input with 21 attachments",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": [
+          {
+            "id": "file-1",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-2",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-3",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-4",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-5",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-6",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-7",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-8",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-9",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-10",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-11",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-12",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-13",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-14",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-15",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-16",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-17",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-18",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-19",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-20",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-21",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create input with null attachments",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": null
+      }
+    },
+    {
+      "name": "create input with attachments that are not a list",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": {
+          "id": "file-1",
+          "fileName": "screenshot.png",
+          "contentType": "image/png",
+          "sizeBytes": 48213,
+          "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+          "expiresAt": "2026-10-28T09:15:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "create input with an attachment that is not an object",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": ["file-1"]
+      }
+    },
+    {
+      "name": "create input with a malformed attachment after a valid one",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "attachments": [
+          {
+            "id": "file-1",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 48213,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          },
+          {
+            "id": "file-2",
+            "fileName": "screenshot.png",
+            "contentType": "image/png",
+            "sizeBytes": 0,
+            "downloadUrl": "https://files.example.com/placeholder?signature=placeholder",
+            "expiresAt": "2026-10-28T09:15:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "descriptor without acceptsAttachments",
+      "definition": "TeamDescriptor",
+      "valid": true,
+      "value": {
+        "contractVersion": "2.1",
+        "team": { "key": "QA", "title": "QA", "subtitle": "Testing" },
+        "fields": [],
+        "readinessNotes": []
+      }
+    },
+    {
+      "name": "descriptor that accepts attachments",
+      "definition": "TeamDescriptor",
+      "valid": true,
+      "value": {
+        "contractVersion": "2.1",
+        "team": { "key": "QA", "title": "QA", "subtitle": "Testing" },
+        "fields": [],
+        "readinessNotes": [],
+        "acceptsAttachments": true
+      }
+    },
+    {
+      "name": "descriptor that does not accept attachments",
+      "definition": "TeamDescriptor",
+      "valid": true,
+      "value": {
+        "contractVersion": "2.1",
+        "team": { "key": "QA", "title": "QA", "subtitle": "Testing" },
+        "fields": [],
+        "readinessNotes": [],
+        "acceptsAttachments": false
+      }
+    },
+    {
+      "name": "descriptor with a non-boolean acceptsAttachments",
+      "definition": "TeamDescriptor",
+      "valid": false,
+      "value": {
+        "contractVersion": "2.1",
+        "team": { "key": "QA", "title": "QA", "subtitle": "Testing" },
+        "fields": [],
+        "readinessNotes": [],
+        "acceptsAttachments": "yes"
+      }
     }
   ]
 }

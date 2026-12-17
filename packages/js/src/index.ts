@@ -32,6 +32,7 @@ export type {
   IReadinessVerdict,
   IRenderedTicket,
   IServiceTokenClaims,
+  ITaskAttachment,
   ITaskReference,
   ITaskRequester,
   ITaskStatus,

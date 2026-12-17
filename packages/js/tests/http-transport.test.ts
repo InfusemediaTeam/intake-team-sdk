@@ -230,6 +230,60 @@ describe('runHttpTeamServer', () => {
     });
   }
 
+  it('takes a long draft with 20 attachments at their limits', async () => {
+    const client = await connectWith(
+      baseUrl,
+      token({ scopes: ['intake:create'], subject: 'user-1' }),
+    );
+    const link = 'https://files.example.com/placeholder?signature=';
+    const call = {
+      idempotencyKey: 'large-request',
+      draft: {
+        ...READY_DRAFT,
+        fieldValues: {
+          ...READY_DRAFT.fieldValues,
+          ...Object.fromEntries(
+            Array.from({ length: 40 }, (_, i) => [`f${i}`, 'x'.repeat(5000)]),
+          ),
+        },
+      },
+      requester: { userId: 'user-1', email: null },
+      attachments: Array.from({ length: 20 }, (_, i) => ({
+        id: `file-${i}`,
+        fileName: 'n'.repeat(255),
+        contentType: 'image/png',
+        sizeBytes: 26214400,
+        downloadUrl: link + 'x'.repeat(4096 - link.length),
+        expiresAt: '2026-10-28T09:15:00.000Z',
+      })),
+    };
+
+    // Over the 256 KB that bounded a call before attachments.
+    assert.ok(JSON.stringify(call).length > 256 * 1024);
+
+    const result = await client.callTool({
+      name: CREATE_TASK_TOOL,
+      arguments: call,
+    });
+
+    assert.equal(result.isError, undefined);
+
+    await client.close();
+  });
+
+  it('refuses a body over 512 KB', async () => {
+    const response = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${token()}`,
+      },
+      body: JSON.stringify({ padding: 'x'.repeat(512 * 1024) }),
+    });
+
+    assert.equal(response.status, 413);
+  });
+
   const unauthorized: readonly [string, string | undefined][] = [
     ['no header', undefined],
     ['a static bearer token', 'Bearer dev-qa-token'],

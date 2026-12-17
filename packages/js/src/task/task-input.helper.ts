@@ -6,6 +6,8 @@ import type {
 } from '../contract/contract.types';
 import { isTaskReference, isTaskStatus } from '../contract/contract-output';
 import { toIntakeDraft } from '../draft/draft.helper';
+import { isRecord } from '../record/record.helper';
+import { toAttachments } from './attachment-input.helper';
 import { TaskError } from './task-error';
 
 /** Mirrors `CreateTaskInput.idempotencyKey` in `spec/`. */
@@ -17,16 +19,21 @@ const MAX_TASK_IDS = 50;
 
 const MAX_TASK_ID_LENGTH = 256;
 
+/** `attachments` is optional for a team's own code, but a handler always gets a list. */
+export type IParsedCreateTaskInput = ICreateTaskInput &
+  Required<Pick<ICreateTaskInput, 'attachments'>>;
+
 /**
  * Reads `intake_create_task` arguments.
  *
  * Strict where a draft is lenient: a draft that cannot be read only fails
  * readiness, but a task created without a stable key or a requester cannot be
- * deduplicated or attributed, so either one refuses the call.
+ * deduplicated or attributed, so either one refuses the call. So does a
+ * malformed attachment: dropping it would lose a file without a word.
  *
  * @throws TaskError `INVALID_INPUT`.
  */
-export function toCreateTaskInput(args: unknown): ICreateTaskInput {
+export function toCreateTaskInput(args: unknown): IParsedCreateTaskInput {
   const source = isRecord(args) ? args : {};
   const requester = isRecord(source.requester) ? source.requester : {};
   const { idempotencyKey } = source;
@@ -64,6 +71,7 @@ export function toCreateTaskInput(args: unknown): ICreateTaskInput {
     idempotencyKey,
     draft: toIntakeDraft(source),
     requester: { userId, email },
+    attachments: toAttachments(source.attachments),
   };
 }
 
@@ -141,8 +149,4 @@ export function checkedStatuses(
 
 function nonBlank(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

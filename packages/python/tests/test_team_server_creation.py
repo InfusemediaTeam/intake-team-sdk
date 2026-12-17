@@ -23,6 +23,35 @@ from intake_team_sdk import (
 )
 
 
+def hold_until_joined(team: TeamDefinition, calls: int) -> None:
+    """
+    Keeps the team's creation running until `calls` calls have passed readiness,
+    the last step before each joins the creation in flight, so they overlap
+    however slow the machine is.
+    """
+    validate = team.validate
+    create_task = team.create_task
+    joined = asyncio.Event()
+    validated = 0
+
+    def counting_validate(draft: IntakeDraft) -> Any:
+        nonlocal validated
+        validated += 1
+
+        if validated == calls:
+            joined.set()
+
+        return validate(draft)
+
+    async def held_create_task(input: Any, context: TaskCallContext) -> Any:
+        await joined.wait()
+
+        return await create_task(input, context)
+
+    team.validate = counting_validate
+    team.create_task = held_create_task
+
+
 class CreateTaskTest(unittest.IsolatedAsyncioTestCase):
     async def test_creates_a_task_and_returns_its_reference(self) -> None:
         team = example_team()
@@ -60,6 +89,7 @@ class CreateTaskTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_merges_concurrent_calls_with_the_same_key(self) -> None:
         team = example_team()
+        hold_until_joined(team, 3)
 
         async with connect(team) as client:
             results = await asyncio.gather(
@@ -73,6 +103,7 @@ class CreateTaskTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_merges_concurrent_calls_across_server_objects(self) -> None:
         team = example_team()
+        hold_until_joined(team, 2)
 
         async with connect(team) as one, connect(team) as two:
             await asyncio.gather(
@@ -85,6 +116,7 @@ class CreateTaskTest(unittest.IsolatedAsyncioTestCase):
     async def test_merges_different_requesters_with_the_same_key(self) -> None:
         # The key alone names a creation, as the contract defines it.
         team = example_team()
+        hold_until_joined(team, 2)
 
         async with connect(team) as client:
             first, second = await asyncio.gather(
@@ -118,11 +150,13 @@ class CreateTaskTest(unittest.IsolatedAsyncioTestCase):
         async def create_task(_input: Any, _context: Any) -> Any:
             nonlocal calls
             calls += 1
-            await asyncio.sleep(0.01)
 
             raise TaskError("DESTINATION_UNAVAILABLE", "Board is down", True)
 
-        async with connect(minimal_team(create_task=create_task)) as client:
+        team = minimal_team(create_task=create_task)
+        hold_until_joined(team, 3)
+
+        async with connect(team) as client:
             results = await asyncio.gather(
                 *(client.call_tool(CREATE_TASK_TOOL, create_args()) for _ in range(3))
             )

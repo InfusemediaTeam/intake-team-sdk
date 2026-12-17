@@ -25,8 +25,11 @@ const DEFAULT_MCP_PATH = '/mcp';
 
 const DEFAULT_HEALTH_PATH = '/health';
 
-/** One intake draft is a few kilobytes; this bounds the parser generously. */
-const MAX_BODY_SIZE = '256kb';
+/**
+ * One intake draft is a few kilobytes, and 20 attachments at their contract
+ * limits about 110; this bounds the parser generously.
+ */
+const MAX_BODY_SIZE = '512kb';
 
 /** The scheme a caller presents its token with. */
 const BEARER_PREFIX = 'Bearer ';

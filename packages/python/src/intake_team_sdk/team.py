@@ -72,6 +72,11 @@ class TeamDefinition:
     but only the team's own storage can recognise a task created before a
     restart. Raise `TaskError` for a failure the requester should hear about.
 
+    `input["attachments"]` is always a list there, empty when there are no files.
+    Download each before its `expiresAt`, never log or store `downloadUrl`, and
+    recognise a file already uploaded by its `id`: a retry brings new URLs. Set
+    `acceptsAttachments` in the descriptor once files are handled.
+
     `get_task_status` is optional: without it the host reports the status as
     unavailable. An unknown id is left out of its answer.
 

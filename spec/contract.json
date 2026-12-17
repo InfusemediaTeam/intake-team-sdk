@@ -1,5 +1,5 @@
 {
-  "contractVersion": "2.0",
+  "contractVersion": "2.1",
   "reservedToolPrefix": "intake_",
   "scopes": {
     "read": "intake:read",

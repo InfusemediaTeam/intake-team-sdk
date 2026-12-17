@@ -38,8 +38,9 @@ _INTERNAL_ERROR_RPC_CODE = -32603
 DEFAULT_MCP_PATH = "/mcp"
 DEFAULT_HEALTH_PATH = "/health"
 
-# One intake draft is a few kilobytes; this bounds the body generously.
-_MAX_BODY_SIZE = 256 * 1024
+# One intake draft is a few kilobytes, and 20 attachments at their contract
+# limits about 110; this bounds the body generously.
+_MAX_BODY_SIZE = 512 * 1024
 
 # The scheme a caller presents its token with.
 _BEARER_PREFIX = "Bearer "

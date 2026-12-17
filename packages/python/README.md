@@ -16,8 +16,9 @@ Requires Python 3.11 or later. The only runtime dependency is the official
 
 ## Install
 
-From a Git tag (nothing is published to PyPI). `v2.0.0` is not tagged yet; until
-it is, replace `@v2.0.0` with `@<commit sha>`:
+From a Git tag (nothing is published to PyPI). `v2.0.0` has no attachments.
+`v2.1.0` is not tagged yet; to try 2.1 before it is, replace `@v2.0.0` with
+`@<commit sha>`:
 
 ```sh
 pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.0.0#subdirectory=packages/python"
@@ -150,6 +151,73 @@ asyncio.run(run_http_team_server(team, 8080, auth, host="0.0.0.0"))
   server, for running it under your own ASGI server or in tests. Its lifespan
   must run, and one app serves once.
 
+## Attachments
+
+New in 2.1. `input["attachments"]` lists the files the requester attached, as
+`TaskAttachment` dicts: `id`, `fileName`, `contentType`, `sizeBytes`,
+`downloadUrl` and `expiresAt`. It is an empty list when there are none. The
+[root README](../../README.md#attachments) has the limits. The SDK neither
+downloads files nor checks whether a link has expired.
+
+Set `"acceptsAttachments": True` in the descriptor once `create_task` handles
+files. Missing means `False`, and the host uses it to warn the requester.
+
+```python
+async def create_task(input, context):
+    task = await find_or_create_task(input)  # idempotent on input["idempotencyKey"]
+    handled = await handled_file_ids(task)  # from your own storage or tracker
+
+    async with httpx.AsyncClient() as http:
+        for file in input["attachments"]:
+            if file["id"] in handled:
+                continue  # a retry: this file is already dealt with
+
+            try:
+                response = await http.get(file["downloadUrl"])
+            except httpx.HTTPError:
+                response = None
+
+            if response is None or is_temporary(response.status_code, file):
+                # Names the file, never the URL. The retry brings a new link.
+                raise TaskError(
+                    "DESTINATION_UNAVAILABLE", f"Could not read {file['fileName']}", True
+                )
+
+            # Each records file["id"] as handled. `upload_file` answers False when
+            # the tracker refuses the file for good, e.g. for its type or size.
+            attached = response.is_success and await upload_file(task, file, response.content)
+
+            if not attached:
+                await note_missing_file(task, file)
+
+    return {"task": task}
+
+
+def is_temporary(status, file):
+    """Whether a retry, which brings a new link, may still succeed."""
+    expired = datetime.now(UTC) >= datetime.fromisoformat(file["expiresAt"])
+
+    return status == 429 or status >= 500 or (status >= 400 and expired)
+```
+
+(`from datetime import UTC, datetime`.) The task already exists when a file fails,
+so only a failure that a retry can fix should raise. For a file that can never be
+read or uploaded, note it on the task, record its `id` as handled and return the
+task; the [root README](../../README.md#attachments) explains why.
+
+- Download before `expiresAt`, while creating the task.
+- Never log or store `downloadUrl`: whoever has it can read the file. `httpx` logs
+  every request URL at `INFO`, so keep its logger at `WARNING` or higher. The SDK
+  redacts this call's links from errors `create_task` raises, but only where a
+  link is quoted as it was sent, and it cannot see your own logs.
+- Finish within the host's create timeout, downloads and uploads included. Agree
+  on it with the host before you set `acceptsAttachments`.
+- Do not upload the same file twice on a retry: recognise it by `id`. The host
+  sends new URLs on every attempt, so never compare attachments by URL.
+
+A type checker sees `attachments` as `NotRequired`, so typed code may prefer
+`input.get("attachments", [])`.
+
 ## What the server does for you
 
 **Tools.** `tools/list` publishes the contract tools with the input and output
@@ -165,7 +233,9 @@ becomes an empty one, which fails readiness rather than raising. Creation input
 is read strictly: a missing or malformed `idempotencyKey`
 (`[A-Za-z0-9._:-]{1,128}`), `requester.userId` (1 to 128 characters) or
 `requester.email` (a string or `null`, never absent) is refused as
-`INVALID_INPUT` before the team is called. `taskIds` must list 1 to 50 ids.
+`INVALID_INPUT` before the team is called. So is a malformed `attachments` value,
+a malformed item or a repeated attachment `id`; the message names the item and
+field, never the URL. `taskIds` must list 1 to 50 ids.
 
 **Creation.** Before `create_task` runs, the server checks the caller's scope,
 that the requester is the token's subject, and runs `validate` again: a draft
@@ -271,7 +341,7 @@ lengths), so both SDKs judge a draft identically.
 `_generated.py` is generated from `spec/` by `npm run generate` at the repository
 root (after `npm install` there) and must not be edited by hand;
 `npm run check:generated` fails when it is stale. The package re-exports
-its `TypedDict`s (`TeamDescriptor`, `IntakeDraft`, `CreateTaskInput`,
+its `TypedDict`s (`TeamDescriptor`, `IntakeDraft`, `CreateTaskInput`, `TaskAttachment`,
 `TaskReference`, `TaskStatusResult`, `ToolErrorBody`, ...), `TOOL_CONTRACTS`,
 and the constants `INTAKE_CONTRACT_VERSION`, `CONTRACT_TOOL_PREFIX`,
 `CONTRACT_TOOL_NAMES`, the tool names, `READ_SCOPE` and `CREATE_SCOPE`.
