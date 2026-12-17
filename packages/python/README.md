@@ -16,12 +16,10 @@ Requires Python 3.11 or later. The only runtime dependency is the official
 
 ## Install
 
-From a Git tag (nothing is published to PyPI). `v2.0.0` has no attachments.
-`v2.1.0` is not tagged yet; to try 2.1 before it is, replace `@v2.0.0` with
-`@<commit sha>`:
+From a Git tag (nothing is published to PyPI):
 
 ```sh
-pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.0.0#subdirectory=packages/python"
+pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.1.0#subdirectory=packages/python"
 ```
 
 The package is `intake-team-sdk`; the import is `intake_team_sdk`.
