@@ -234,7 +234,9 @@ class HttpTransportTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.content, UNAUTHORIZED_BODY)
 
-    async def test_takes_a_long_draft_with_20_attachments_at_their_limits(self) -> None:
+    async def test_takes_a_long_draft_20_attachments_and_a_conversation_at_their_limits(
+        self,
+    ) -> None:
         link = "https://files.example.com/placeholder?signature="
         call = create_args(
             draft={
@@ -255,10 +257,16 @@ class HttpTransportTest(unittest.IsolatedAsyncioTestCase):
                 }
                 for index in range(20)
             ],
+            # Non-Latin text: two bytes a character as UTF-8.
+            conversation=[
+                {"role": "assistant" if index % 2 == 0 else "user", "text": "ж" * 20000}
+                for index in range(100)
+            ],
         )
 
-        # Over the 256 KB that bounded a call before attachments.
-        self.assertGreater(len(json.dumps(call)), 256 * 1024)
+        # Over the MCP library's own default ceiling of 4 MiB, which the
+        # transport raises to its own.
+        self.assertGreater(len(json.dumps(call, ensure_ascii=False).encode()), 4 * 1024 * 1024)
 
         async with self.client(token(scopes=["intake:create"], subject="user-1")) as session:
             result = await session.call_tool(CREATE_TASK_TOOL, call)
@@ -274,7 +282,9 @@ class HttpTransportTest(unittest.IsolatedAsyncioTestCase):
         }
 
         unreadable = await self.post(authorized, b"{not json")
-        too_large = await self.post(authorized, b'{"padding":"' + b"x" * (512 * 1024) + b'"}')
+        too_large = await self.post(
+            authorized, b'{"padding":"' + b"x" * (16 * 1024 * 1024) + b'"}'
+        )
 
         self.assertEqual((unreadable.status_code, unreadable.json()), (400, malformed))
         self.assertEqual((too_large.status_code, too_large.json()), (413, malformed))

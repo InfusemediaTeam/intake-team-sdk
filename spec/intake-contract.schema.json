@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Intake contract 2.1",
+  "title": "Intake contract 2.2",
   "description": "Every shape exchanged between an intake host and a department MCP server. The single source of truth for both SDKs: tools/list publishes these definitions as each tool's inputSchema and outputSchema. Objects allow unknown properties so a minor version can add one without breaking older readers.",
   "definitions": {
     "TeamIdentity": {
@@ -206,7 +206,26 @@
           "description": "The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones.",
           "items": { "$ref": "#/definitions/TaskAttachment" },
           "maxItems": 20
+        },
+        "conversation": {
+          "type": "array",
+          "description": "The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. It holds personal data: never log it.",
+          "items": { "$ref": "#/definitions/ConversationLine" },
+          "maxItems": 100
         }
+      }
+    },
+    "ConversationLine": {
+      "type": "object",
+      "description": "One message of the interview, exactly as it was sent.",
+      "required": ["role", "text"],
+      "properties": {
+        "role": {
+          "type": "string",
+          "description": "Who sent it: the requester or the intake assistant.",
+          "enum": ["user", "assistant"]
+        },
+        "text": { "type": "string", "minLength": 1, "maxLength": 20000 }
       }
     },
     "TaskReference": {

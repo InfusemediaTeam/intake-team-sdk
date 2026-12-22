@@ -38,9 +38,11 @@ _INTERNAL_ERROR_RPC_CODE = -32603
 DEFAULT_MCP_PATH = "/mcp"
 DEFAULT_HEALTH_PATH = "/health"
 
-# One intake draft is a few kilobytes, and 20 attachments at their contract
-# limits about 110; this bounds the body generously.
-_MAX_BODY_SIZE = 512 * 1024
+# A draft and 20 attachments at their contract limits are about 110 KB. A
+# conversation at its limits, 100 messages of 20,000 characters, is 2 million
+# characters: at most 12 MB, even from a client that escapes non-ASCII text as
+# `\uXXXX`. The caller is authorized before the body is read.
+_MAX_BODY_SIZE = 16 * 1024 * 1024
 
 # The scheme a caller presents its token with.
 _BEARER_PREFIX = "Bearer "
@@ -84,7 +86,10 @@ def create_http_app(
     server = build_team_server(definition, _request_caller)
     # No DNS-rebinding settings: every request must carry a token a browser
     # page cannot obtain, which is the protection that check approximates.
-    manager = StreamableHTTPSessionManager(app=server, stateless=True)
+    # The library's own ceiling, 4 MiB by default, must not undercut ours.
+    manager = StreamableHTTPSessionManager(
+        app=server, stateless=True, max_request_body_size=_MAX_BODY_SIZE
+    )
 
     async def health(_request: Request) -> JSONResponse:
         return JSONResponse({"status": "ok", "team": definition.descriptor["team"]["key"]})

@@ -1,8 +1,8 @@
 // Generated from spec/ and the package.json version by scripts/generate-contract.mjs. Do not edit.
 
-export const SDK_VERSION = '2.1.0';
+export const SDK_VERSION = '2.2.0';
 
-export const CONTRACT_VERSION = '2.1';
+export const CONTRACT_VERSION = '2.2';
 
 export const RESERVED_TOOL_PREFIX = 'intake_';
 
@@ -112,6 +112,15 @@ export interface ICreateTaskInput {
   readonly requester: ITaskRequester;
   /** The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones. */
   readonly attachments?: readonly ITaskAttachment[];
+  /** The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. It holds personal data: never log it. */
+  readonly conversation?: readonly IConversationLine[];
+}
+
+/** One message of the interview, exactly as it was sent. */
+export interface IConversationLine {
+  /** Who sent it: the requester or the intake assistant. */
+  readonly role: 'user' | 'assistant';
+  readonly text: string;
 }
 
 export interface ITaskReference {
@@ -438,8 +447,29 @@ export const TOOL_CONTRACTS: readonly IToolContract[] = [
           items: { $ref: '#/definitions/TaskAttachment' },
           maxItems: 20,
         },
+        conversation: {
+          type: 'array',
+          description:
+            'The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. It holds personal data: never log it.',
+          items: { $ref: '#/definitions/ConversationLine' },
+          maxItems: 100,
+        },
       },
       definitions: {
+        ConversationLine: {
+          type: 'object',
+          description: 'One message of the interview, exactly as it was sent.',
+          required: ['role', 'text'],
+          properties: {
+            role: {
+              type: 'string',
+              description:
+                'Who sent it: the requester or the intake assistant.',
+              enum: ['user', 'assistant'],
+            },
+            text: { type: 'string', minLength: 1, maxLength: 20000 },
+          },
+        },
         IntakeCoreFields: {
           type: 'object',
           required: [

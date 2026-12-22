@@ -5,9 +5,15 @@ from __future__ import annotations
 import re
 from typing import Any, cast
 
-from ._contract_input import MAX_ATTACHMENTS, malformed_attachment_field
+from ._contract_input import (
+    MAX_ATTACHMENTS,
+    MAX_CONVERSATION_LINES,
+    malformed_attachment_field,
+    malformed_conversation_line_field,
+)
 from ._contract_output import is_task_reference, is_task_status
 from ._generated import (
+    ConversationLine,
     CreateTaskInput,
     TaskAttachment,
     TaskReference,
@@ -59,7 +65,8 @@ def to_create_task_input(args: Any) -> CreateTaskInput:
     Strict where a draft is lenient: a draft that cannot be read only fails
     readiness, but a task created without a stable key or a requester cannot be
     deduplicated or attributed, so either one refuses the call. So does a
-    malformed attachment: dropping it would lose a file without a word.
+    malformed attachment or conversation line: dropping it would lose a file, or
+    part of the record, without a word.
 
     Raises `TaskError` `INVALID_INPUT`.
     """
@@ -91,6 +98,9 @@ def to_create_task_input(args: Any) -> CreateTaskInput:
         "requester": {"userId": user_id, "email": email},
         "attachments": (
             _to_attachments(source["attachments"]) if "attachments" in source else []
+        ),
+        "conversation": (
+            _to_conversation(source["conversation"]) if "conversation" in source else []
         ),
     }
 
@@ -139,6 +149,38 @@ def _to_attachments(value: Any) -> list[TaskAttachment]:
         )
 
     return attachments
+
+
+def _to_conversation(value: Any) -> list[ConversationLine]:
+    """
+    The call's interview.
+
+    A malformed line refuses the whole call rather than being dropped: a record
+    of what was said is only worth having whole. A refusal names the line and
+    field, never the text, which is the requester's own words.
+    """
+    if not isinstance(value, list) or len(value) > MAX_CONVERSATION_LINES:
+        raise TaskError(
+            "INVALID_INPUT",
+            f"conversation must list at most {MAX_CONVERSATION_LINES} messages",
+        )
+
+    conversation: list[ConversationLine] = []
+
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            raise TaskError("INVALID_INPUT", f"conversation[{index}] must be an object")
+
+        field = malformed_conversation_line_field(item)
+
+        if field is not None:
+            raise TaskError(
+                "INVALID_INPUT", f"conversation[{index}].{field} is missing or malformed"
+            )
+
+        conversation.append({"role": item["role"], "text": item["text"]})
+
+    return conversation
 
 
 def to_task_ids(args: Any) -> list[str]:

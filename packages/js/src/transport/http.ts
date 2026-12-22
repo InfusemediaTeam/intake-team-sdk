@@ -26,10 +26,12 @@ const DEFAULT_MCP_PATH = '/mcp';
 const DEFAULT_HEALTH_PATH = '/health';
 
 /**
- * One intake draft is a few kilobytes, and 20 attachments at their contract
- * limits about 110; this bounds the parser generously.
+ * A draft and 20 attachments at their contract limits are about 110 KB. A
+ * conversation at its limits, 100 messages of 20,000 characters, is 2 million
+ * characters: at most 12 MB, even from a client that escapes non-ASCII text
+ * as `\uXXXX`. The caller is authorized before the body is read.
  */
-const MAX_BODY_SIZE = '512kb';
+const MAX_BODY_SIZE = '16mb';
 
 /** The scheme a caller presents its token with. */
 const BEARER_PREFIX = 'Bearer ';

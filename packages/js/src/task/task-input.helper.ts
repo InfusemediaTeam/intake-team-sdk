@@ -8,6 +8,7 @@ import { isTaskReference, isTaskStatus } from '../contract/contract-output';
 import { toIntakeDraft } from '../draft/draft.helper';
 import { isRecord } from '../record/record.helper';
 import { toAttachments } from './attachment-input.helper';
+import { toConversation } from './conversation-input.helper';
 import { TaskError } from './task-error';
 
 /** Mirrors `CreateTaskInput.idempotencyKey` in `spec/`. */
@@ -19,9 +20,12 @@ const MAX_TASK_IDS = 50;
 
 const MAX_TASK_ID_LENGTH = 256;
 
-/** `attachments` is optional for a team's own code, but a handler always gets a list. */
+/**
+ * `attachments` and `conversation` are optional for a team's own code, but a
+ * handler always gets a list.
+ */
 export type IParsedCreateTaskInput = ICreateTaskInput &
-  Required<Pick<ICreateTaskInput, 'attachments'>>;
+  Required<Pick<ICreateTaskInput, 'attachments' | 'conversation'>>;
 
 /**
  * Reads `intake_create_task` arguments.
@@ -29,7 +33,8 @@ export type IParsedCreateTaskInput = ICreateTaskInput &
  * Strict where a draft is lenient: a draft that cannot be read only fails
  * readiness, but a task created without a stable key or a requester cannot be
  * deduplicated or attributed, so either one refuses the call. So does a
- * malformed attachment: dropping it would lose a file without a word.
+ * malformed attachment or conversation line: dropping it would lose a file, or
+ * part of the record, without a word.
  *
  * @throws TaskError `INVALID_INPUT`.
  */
@@ -72,6 +77,7 @@ export function toCreateTaskInput(args: unknown): IParsedCreateTaskInput {
     draft: toIntakeDraft(source),
     requester: { userId, email },
     attachments: toAttachments(source.attachments),
+    conversation: toConversation(source.conversation),
   };
 }
 

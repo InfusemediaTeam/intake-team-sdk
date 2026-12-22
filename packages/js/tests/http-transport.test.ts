@@ -230,7 +230,7 @@ describe('runHttpTeamServer', () => {
     });
   }
 
-  it('takes a long draft with 20 attachments at their limits', async () => {
+  it('takes a long draft, 20 attachments and a conversation at their limits', async () => {
     const client = await connectWith(
       baseUrl,
       token({ scopes: ['intake:create'], subject: 'user-1' }),
@@ -256,10 +256,15 @@ describe('runHttpTeamServer', () => {
         downloadUrl: link + 'x'.repeat(4096 - link.length),
         expiresAt: '2026-10-28T09:15:00.000Z',
       })),
+      // Non-Latin text: two bytes a character as UTF-8.
+      conversation: Array.from({ length: 100 }, (_, i) => ({
+        role: i % 2 === 0 ? 'assistant' : 'user',
+        text: 'ж'.repeat(20000),
+      })),
     };
 
-    // Over the 256 KB that bounded a call before attachments.
-    assert.ok(JSON.stringify(call).length > 256 * 1024);
+    // Over 4 MiB, far past the 512 KB that bounded a call before conversations.
+    assert.ok(Buffer.byteLength(JSON.stringify(call)) > 4 * 1024 * 1024);
 
     const result = await client.callTool({
       name: CREATE_TASK_TOOL,
@@ -271,14 +276,14 @@ describe('runHttpTeamServer', () => {
     await client.close();
   });
 
-  it('refuses a body over 512 KB', async () => {
+  it('refuses a body over 16 MB', async () => {
     const response = await fetch(`${baseUrl}/mcp`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${token()}`,
       },
-      body: JSON.stringify({ padding: 'x'.repeat(512 * 1024) }),
+      body: JSON.stringify({ padding: 'x'.repeat(16 * 1024 * 1024) }),
     });
 
     assert.equal(response.status, 413);

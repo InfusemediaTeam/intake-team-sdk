@@ -22,6 +22,7 @@ export {
 } from './contract/contract.constants';
 
 export type {
+  IConversationLine,
   ICreateTaskInput,
   ICreateTaskResult,
   IDefinitionOfReadyVerdict,

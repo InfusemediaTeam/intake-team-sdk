@@ -23,7 +23,7 @@ It knows nothing about any particular department, and nothing about Jira.
 
 | Area           | Exports                                                                                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contract       | `INTAKE_CONTRACT_VERSION` (`2.1`), the five tool names, `CONTRACT_TOOL_NAMES`, `CONTRACT_TOOL_PREFIX`, `READ_SCOPE`/`CREATE_SCOPE`, `TOOL_CONTRACTS` (each tool's input/output schema), and the generated types    |
+| Contract       | `INTAKE_CONTRACT_VERSION` (`2.2`), the five tool names, `CONTRACT_TOOL_NAMES`, `CONTRACT_TOOL_PREFIX`, `READ_SCOPE`/`CREATE_SCOPE`, `TOOL_CONTRACTS` (each tool's input/output schema), and the generated types    |
 | Server         | `createTeamServer(definition, { caller })` — one `ITeamDefinition` published as an MCP server                                                                 |
 | Transports     | `runStdioTeamServer(definition)`, `runHttpTeamServer(definition, { port, auth })`                                                                             |
 | Authentication | HS256 service tokens: `verifyServiceToken`, `signServiceToken`, `taskIdsDigest`, `ServiceTokenError`, `serviceAuthFromEnv(prefix)`; enforced by the HTTP transport |
@@ -64,7 +64,7 @@ calls these tools itself and must **never** expose them to a model.
 | `intake_get_team_descriptor`          | —                                           | identity, fields, readiness notes, `acceptsAttachments?` | yes      |
 | `intake_validate_definition_of_ready` | `{ draft }`                                 | `{ ready, blockers[], warnings[] }`                 | yes      |
 | `intake_render_ticket`                | `{ draft }`                                 | `{ description, summary? }` — the requester preview | yes      |
-| `intake_create_task`                  | `{ idempotencyKey, draft, requester, attachments? }` | `{ task: { id, displayKey, url, location } }`       | yes      |
+| `intake_create_task`                  | `{ idempotencyKey, draft, requester, attachments?, conversation? }` | `{ task: { id, displayKey, url, location } }`       | yes      |
 | `intake_get_task_status`              | `{ taskIds }` (1–50)                        | `{ statuses: [{ taskId, category, label, assignee, lastChangedAt }] }` | no |
 
 - `requester` is `{ userId, email }` (`email` a string or `null`, never absent), resolved by the host from its own records.
@@ -76,6 +76,8 @@ calls these tools itself and must **never** expose them to a model.
   left out.
 - `attachments` lists the files the requester attached; see
   [Attachments](#attachments).
+- `conversation` is the interview as the requester saw it; see
+  [Conversation](#conversation).
 
 ### Attachments
 
@@ -102,7 +104,7 @@ with `INVALID_INPUT`, so a file is never dropped silently. When the host sends n
 
 **Set `acceptsAttachments: true` in your descriptor once your `createTask` handles
 files.** Missing means `false`, and the host uses it to warn the requester that
-files will not reach you. `contractVersion` cannot tell it that: it becomes `2.1`
+files will not reach you. `contractVersion` cannot tell it that: it becomes `2.1` or later
 just by upgrading the SDK, even if your `createTask` ignores `attachments`.
 
 ```ts
@@ -174,8 +176,48 @@ Your department's duties:
 - **Treat `fileName` and `contentType` as the requester's claims**, not as facts
   about the content.
 
-Over HTTP a request body may be at most 512 KB. Files are not part of it, only
+Over HTTP a request body may be at most 16 MB. Files are not part of it, only
 their links.
+
+### Conversation
+
+The draft is what the assistant made of the interview. `conversation` is what was
+actually said, so whoever works the task can check that nothing was lost or
+changed: every message, verbatim and oldest first.
+
+`conversation` is an optional array of at most 100 items. Every field of an item
+is required:
+
+| Field  | Value                                                                  |
+| ------ | ---------------------------------------------------------------------- |
+| `role` | `user` (the requester) or `assistant` (the intake assistant)            |
+| `text` | 1–20000 characters, exactly as it was sent, line breaks included        |
+
+A malformed `conversation` or item refuses the whole call with `INVALID_INPUT`,
+naming the item and field but never the text. When the host sends none, your
+handler gets an empty list: it has no record of the interview, e.g. because an
+external assistant ran it.
+
+It is not part of the draft, so readiness and the preview never see it. Nothing
+in the descriptor announces it either: a server that ignores it loses nothing.
+
+```ts
+createTask: async (input, { signal }) => {
+  const transcript = input.conversation
+    .map(({ role, text }) => `${role === 'user' ? 'User' : 'AI'}: ${text}`)
+    .join('\n\n');
+
+  // e.g. the rendered description, then "Real conversation:" and the transcript.
+  const task = await findOrCreateTask(input, transcript, signal);
+
+  return { task };
+},
+```
+
+- **It is personal data.** Show it on the task, but never log it.
+- **It may not fit your tracker.** A long interview can pass a description limit,
+  such as Jira's 32,767 characters. Shorten it or attach it as a file rather than
+  fail the creation over it.
 
 ### Errors
 
@@ -219,7 +261,7 @@ has no way to install from a subdirectory. The root `package.json` builds
 `packages/js/` and points `main` and `types` at its output:
 
 ```
-npm install git+https://github.com/InfusemediaTeam/intake-team-sdk.git#v2.1.0
+npm install git+https://github.com/InfusemediaTeam/intake-team-sdk.git#v2.2.0
 ```
 
 npm builds it from source on install (`prepare`). Node 24 or newer;
@@ -228,7 +270,7 @@ npm builds it from source on install (`prepare`). Node 24 or newer;
 Python 3.11 or newer — the package lives in `packages/python/`:
 
 ```
-pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.1.0#subdirectory=packages/python"
+pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.2.0#subdirectory=packages/python"
 ```
 
 ## A minimal department server
@@ -428,12 +470,24 @@ In a stdio server stdout is the protocol: write diagnostics to stderr.
 | Error results, and hiding unexpected errors                       | ✅  |            |
 | Draft parsing, readiness bookkeeping, markdown primitives         | ✅  |            |
 | Checking attachment metadata                                      | ✅  |            |
+| Checking the conversation's shape and limits                      | ✅  |            |
 | Identity, fields, readiness rules, ticket template                |     | ✅         |
 | Creating the task — destination, formatting, notifications        |     | ✅         |
 | Idempotency across restarts, in its own storage                   |     | ✅         |
 | Downloading attachments and uploading each one once               |     | ✅         |
+| Showing the conversation on the task, within the tracker's limits |     | ✅         |
 | Status lookup and its wording                                     |     | ✅         |
 | Its own credentials and environment variables                     |     | ✅         |
+
+## What's new in 2.2
+
+2.2 only adds to 2.1. No migration is needed: existing department code compiles
+and runs unchanged, and 2.1 and 2.2 hosts and servers work together.
+
+- `intake_create_task` takes optional `conversation`, the interview verbatim
+  ([Conversation](#conversation)); `IConversationLine` is exported.
+- The HTTP transport accepts bodies up to 16 MB instead of 512 KB. The Python
+  transport also raises the MCP library's own 4 MiB ceiling to match.
 
 ## What's new in 2.1
 

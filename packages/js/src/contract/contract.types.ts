@@ -13,6 +13,7 @@ import type {
 } from '../generated/contract.generated';
 
 export type {
+  IConversationLine,
   ICreateTaskInput,
   ICreateTaskResult,
   IIntakeCoreFields,
