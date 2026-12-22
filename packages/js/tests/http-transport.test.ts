@@ -276,14 +276,14 @@ describe('runHttpTeamServer', () => {
     await client.close();
   });
 
-  it('refuses a body over 16 MB', async () => {
+  it('refuses a body over 32 MB', async () => {
     const response = await fetch(`${baseUrl}/mcp`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${token()}`,
       },
-      body: JSON.stringify({ padding: 'x'.repeat(16 * 1024 * 1024) }),
+      body: JSON.stringify({ padding: 'x'.repeat(32 * 1024 * 1024) }),
     });
 
     assert.equal(response.status, 413);

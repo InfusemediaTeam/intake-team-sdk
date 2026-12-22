@@ -102,6 +102,9 @@ def to_create_task_input(args: Any) -> CreateTaskInput:
         "conversation": (
             _to_conversation(source["conversation"]) if "conversation" in source else []
         ),
+        "conversationTruncated": _to_conversation_truncated(
+            source.get("conversationTruncated", False)
+        ),
     }
 
 
@@ -114,7 +117,9 @@ def _to_attachments(value: Any) -> list[TaskAttachment]:
     uploaded by its id, so it would skip the second one.
     """
     if not isinstance(value, list) or len(value) > MAX_ATTACHMENTS:
-        raise TaskError("INVALID_INPUT", f"attachments must list at most {MAX_ATTACHMENTS} files")
+        raise TaskError(
+            "INVALID_INPUT", f"attachments must be a list of at most {MAX_ATTACHMENTS} files"
+        )
 
     attachments: list[TaskAttachment] = []
     seen: set[str] = set()
@@ -162,7 +167,7 @@ def _to_conversation(value: Any) -> list[ConversationLine]:
     if not isinstance(value, list) or len(value) > MAX_CONVERSATION_LINES:
         raise TaskError(
             "INVALID_INPUT",
-            f"conversation must list at most {MAX_CONVERSATION_LINES} messages",
+            f"conversation must be a list of at most {MAX_CONVERSATION_LINES} messages",
         )
 
     conversation: list[ConversationLine] = []
@@ -181,6 +186,14 @@ def _to_conversation(value: Any) -> list[ConversationLine]:
         conversation.append({"role": item["role"], "text": item["text"]})
 
     return conversation
+
+
+def _to_conversation_truncated(value: Any) -> bool:
+    """Whether the host shortened the conversation; `False` when it does not say."""
+    if not isinstance(value, bool):
+        raise TaskError("INVALID_INPUT", "conversationTruncated must be a boolean")
+
+    return value
 
 
 def to_task_ids(args: Any) -> list[str]:

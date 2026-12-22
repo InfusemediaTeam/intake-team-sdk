@@ -283,7 +283,7 @@ class HttpTransportTest(unittest.IsolatedAsyncioTestCase):
 
         unreadable = await self.post(authorized, b"{not json")
         too_large = await self.post(
-            authorized, b'{"padding":"' + b"x" * (16 * 1024 * 1024) + b'"}'
+            authorized, b'{"padding":"' + b"x" * (32 * 1024 * 1024) + b'"}'
         )
 
         self.assertEqual((unreadable.status_code, unreadable.json()), (400, malformed))

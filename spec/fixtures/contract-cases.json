@@ -1369,6 +1369,90 @@
       }
     },
     {
+      "name": "create input with a shortened conversation",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": true
+      }
+    },
+    {
+      "name": "create input with a conversation that was not shortened",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": false
+      }
+    },
+    {
+      "name": "create input whose conversationTruncated is not a boolean",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": "yes"
+      }
+    },
+    {
+      "name": "create input whose conversationTruncated is null",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": null
+      }
+    },
+    {
       "name": "conversation line from the requester",
       "definition": "ConversationLine",
       "valid": true,

@@ -17,7 +17,6 @@ _INPUT_SCHEMA: dict[str, Any] = next(
 )
 
 
-
 def _checks_for(definition: str) -> dict[str, Any]:
     return {
         field: validator_for(schema)(schema)

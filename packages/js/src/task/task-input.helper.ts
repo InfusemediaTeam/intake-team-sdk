@@ -8,7 +8,10 @@ import { isTaskReference, isTaskStatus } from '../contract/contract-output';
 import { toIntakeDraft } from '../draft/draft.helper';
 import { isRecord } from '../record/record.helper';
 import { toAttachments } from './attachment-input.helper';
-import { toConversation } from './conversation-input.helper';
+import {
+  toConversation,
+  toConversationTruncated,
+} from './conversation-input.helper';
 import { TaskError } from './task-error';
 
 /** Mirrors `CreateTaskInput.idempotencyKey` in `spec/`. */
@@ -21,11 +24,16 @@ const MAX_TASK_IDS = 50;
 const MAX_TASK_ID_LENGTH = 256;
 
 /**
- * `attachments` and `conversation` are optional for a team's own code, but a
- * handler always gets a list.
+ * `attachments`, `conversation` and `conversationTruncated` are optional for a
+ * team's own code, but a handler always gets them: lists, and a boolean.
  */
 export type IParsedCreateTaskInput = ICreateTaskInput &
-  Required<Pick<ICreateTaskInput, 'attachments' | 'conversation'>>;
+  Required<
+    Pick<
+      ICreateTaskInput,
+      'attachments' | 'conversation' | 'conversationTruncated'
+    >
+  >;
 
 /**
  * Reads `intake_create_task` arguments.
@@ -78,6 +86,9 @@ export function toCreateTaskInput(args: unknown): IParsedCreateTaskInput {
     requester: { userId, email },
     attachments: toAttachments(source.attachments),
     conversation: toConversation(source.conversation),
+    conversationTruncated: toConversationTruncated(
+      source.conversationTruncated,
+    ),
   };
 }
 

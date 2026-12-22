@@ -22,11 +22,13 @@ REQUEST: dict[str, Any] = {
 CASES = read_spec("fixtures/contract-cases.json")["cases"]
 
 
-async def create(conversation: Any) -> tuple[ExampleTeam, Any]:
+async def create(conversation: Any, **extra: Any) -> tuple[ExampleTeam, Any]:
     team = example_team()
 
     async with connect(team) as client:
-        result = await client.call_tool(CREATE_TASK_TOOL, create_args(conversation=conversation))
+        result = await client.call_tool(
+            CREATE_TASK_TOOL, create_args(conversation=conversation, **extra)
+        )
 
     return team, result
 
@@ -87,7 +89,7 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
             error_of(result),
             {
                 "code": "INVALID_INPUT",
-                "message": f"conversation must list at most {MAX_LINES} messages",
+                "message": f"conversation must be a list of at most {MAX_LINES} messages",
                 "retryable": False,
             },
         )
@@ -114,6 +116,48 @@ class ConversationTest(unittest.IsolatedAsyncioTestCase):
             },
         )
         self.assertNotIn("placeholder-private-words", result.content[0].text)
+
+
+class ConversationTruncatedTest(unittest.IsolatedAsyncioTestCase):
+    async def test_reaches_create_task_as_sent(self) -> None:
+        team, result = await create([REQUEST], conversationTruncated=True)
+
+        self.assertFalse(result.isError)
+        self.assertIs(team.calls[0]["conversationTruncated"], True)
+
+    async def test_reaches_create_task_as_false_when_missing(self) -> None:
+        team, _result = await create([REQUEST])
+
+        self.assertIs(team.calls[0]["conversationTruncated"], False)
+
+    async def test_parser_judges_every_shared_case_as_the_fixture_says(self) -> None:
+        judged = 0
+
+        for case in CASES:
+            if "conversationTruncated" not in case["value"]:
+                continue
+
+            judged += 1
+
+            with self.subTest(case["name"]):
+                team, result = await create(
+                    ABSENT, conversationTruncated=case["value"]["conversationTruncated"]
+                )
+
+                self.assertEqual(not result.isError, case["valid"])
+
+                if not case["valid"]:
+                    self.assertEqual(
+                        error_of(result),
+                        {
+                            "code": "INVALID_INPUT",
+                            "message": "conversationTruncated must be a boolean",
+                            "retryable": False,
+                        },
+                    )
+                    self.assertEqual(team.calls, [])
+
+        self.assertGreater(judged, 0)
 
 
 if __name__ == "__main__":

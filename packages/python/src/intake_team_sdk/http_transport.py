@@ -38,11 +38,12 @@ _INTERNAL_ERROR_RPC_CODE = -32603
 DEFAULT_MCP_PATH = "/mcp"
 DEFAULT_HEALTH_PATH = "/health"
 
-# A draft and 20 attachments at their contract limits are about 110 KB. A
-# conversation at its limits, 100 messages of 20,000 characters, is 2 million
-# characters: at most 12 MB, even from a client that escapes non-ASCII text as
-# `\uXXXX`. The caller is authorized before the body is read.
-_MAX_BODY_SIZE = 16 * 1024 * 1024
+# Fits every call the contract allows. A draft and 20 attachments at their
+# limits are about 110 KB. A conversation at its limits is 2 million characters:
+# 24 MB at worst, when a client escapes each one outside the Basic Multilingual
+# Plane, such as an emoji, as a 12-byte surrogate pair; Python's json.dumps does
+# by default. The caller is authorized before the body is read.
+_MAX_BODY_SIZE = 32 * 1024 * 1024
 
 # The scheme a caller presents its token with.
 _BEARER_PREFIX = "Bearer "

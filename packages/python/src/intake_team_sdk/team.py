@@ -78,8 +78,9 @@ class TeamDefinition:
     `acceptsAttachments` in the descriptor once files are handled.
 
     `input["conversation"]` is always a list there too, empty when the host has
-    no record of the interview. It is the requester's own words: show it on the
-    task if useful, but never log it.
+    no record of the interview, and `input["conversationTruncated"]` says
+    whether the host shortened it. It is the requester's own words: show it on
+    the task if useful, but never log it.
 
     `get_task_status` is optional: without it the host reports the status as
     unavailable. An unknown id is left out of its answer.

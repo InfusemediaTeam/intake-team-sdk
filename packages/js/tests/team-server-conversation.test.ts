@@ -37,12 +37,15 @@ const { cases } = JSON.parse(
   ),
 ) as { cases: ICase[] };
 
-const create = async (conversation: unknown) => {
+const create = async (
+  conversation: unknown,
+  extra: Record<string, unknown> = {},
+) => {
   const team = exampleTeam();
   const client = await connect(team);
   const result = await client.callTool({
     name: CREATE_TASK_TOOL,
-    arguments: createArgs({ conversation }),
+    arguments: createArgs({ conversation, ...extra }),
   });
 
   await client.close();
@@ -107,7 +110,7 @@ describe('conversation', () => {
 
     assert.deepEqual(errorOf(result), {
       code: 'INVALID_INPUT',
-      message: `conversation must list at most ${MAX_LINES} messages`,
+      message: `conversation must be a list of at most ${MAX_LINES} messages`,
       retryable: false,
     });
     assert.equal(team.calls.length, 0);
@@ -137,4 +140,45 @@ describe('conversation', () => {
     });
     assert.doesNotMatch(JSON.stringify(result), /placeholder-private-words/);
   });
+});
+
+describe('conversationTruncated', () => {
+  it('reaches createTask as sent', async () => {
+    const { team, result } = await create([REQUEST], {
+      conversationTruncated: true,
+    });
+
+    assert.equal(result.isError, undefined);
+    assert.equal(team.calls[0].conversationTruncated, true);
+  });
+
+  it('reaches createTask as false when the call does not say', async () => {
+    const { team } = await create([REQUEST]);
+
+    assert.equal(team.calls[0].conversationTruncated, false);
+  });
+
+  // The parser and the published schema must agree on every shared case.
+  for (const testCase of cases) {
+    if (!('conversationTruncated' in testCase.value)) continue;
+
+    it(`${testCase.valid ? 'accepts' : 'refuses'} ${testCase.name}`, async () => {
+      const { team, result } = await create(undefined, {
+        conversationTruncated: testCase.value.conversationTruncated,
+      });
+
+      if (testCase.valid) {
+        assert.equal(result.isError, undefined);
+
+        return;
+      }
+
+      assert.deepEqual(errorOf(result), {
+        code: 'INVALID_INPUT',
+        message: 'conversationTruncated must be a boolean',
+        retryable: false,
+      });
+      assert.equal(team.calls.length, 0);
+    });
+  }
 });

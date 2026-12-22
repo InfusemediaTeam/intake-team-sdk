@@ -112,8 +112,10 @@ export interface ICreateTaskInput {
   readonly requester: ITaskRequester;
   /** The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones. */
   readonly attachments?: readonly ITaskAttachment[];
-  /** The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. It holds personal data: never log it. */
+  /** The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. The host clips it to these limits rather than fail creation over it: it keeps the first messages, which hold the original request, cuts a longer message, and sets conversationTruncated. It holds personal data: never log it. */
   readonly conversation?: readonly IConversationLine[];
+  /** Whether the host shortened conversation to fit its limits, dropping later messages or cutting a long one. Missing means false. When true, the task should say the record is incomplete. */
+  readonly conversationTruncated?: boolean;
 }
 
 /** One message of the interview, exactly as it was sent. */
@@ -450,9 +452,14 @@ export const TOOL_CONTRACTS: readonly IToolContract[] = [
         conversation: {
           type: 'array',
           description:
-            'The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. It holds personal data: never log it.',
+            'The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. The host clips it to these limits rather than fail creation over it: it keeps the first messages, which hold the original request, cuts a longer message, and sets conversationTruncated. It holds personal data: never log it.',
           items: { $ref: '#/definitions/ConversationLine' },
           maxItems: 100,
+        },
+        conversationTruncated: {
+          type: 'boolean',
+          description:
+            'Whether the host shortened conversation to fit its limits, dropping later messages or cutting a long one. Missing means false. When true, the task should say the record is incomplete.',
         },
       },
       definitions: {

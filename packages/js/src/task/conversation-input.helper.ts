@@ -21,7 +21,7 @@ export function toConversation(value: unknown): readonly IConversationLine[] {
   if (!Array.isArray(value) || value.length > MAX_CONVERSATION_LINES) {
     throw new TaskError(
       'INVALID_INPUT',
-      `conversation must list at most ${MAX_CONVERSATION_LINES} messages`,
+      `conversation must be a list of at most ${MAX_CONVERSATION_LINES} messages`,
     );
   }
 
@@ -46,4 +46,22 @@ export function toConversation(value: unknown): readonly IConversationLine[] {
 
     return { role, text };
   });
+}
+
+/**
+ * Whether the host shortened the conversation; `false` when it does not say.
+ *
+ * @throws TaskError `INVALID_INPUT`.
+ */
+export function toConversationTruncated(value: unknown): boolean {
+  if (value === undefined) return false;
+
+  if (typeof value !== 'boolean') {
+    throw new TaskError(
+      'INVALID_INPUT',
+      'conversationTruncated must be a boolean',
+    );
+  }
+
+  return value;
 }

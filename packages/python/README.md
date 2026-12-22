@@ -220,7 +220,9 @@ A type checker sees `attachments` as `NotRequired`, so typed code may prefer
 
 New in 2.2. `input["conversation"]` is the interview as the requester saw it, as
 `ConversationLine` dicts: `role` (`"user"` or `"assistant"`) and `text`, verbatim
-and oldest first. It is an empty list when the host has no record of it. The
+and oldest first. It is an empty list when the host has no record of it.
+`input["conversationTruncated"]` is `True` when the host shortened it to fit the
+limits, keeping the first messages; say so on the task. The
 [root README](../../README.md#conversation) has the limits.
 
 ```python
@@ -229,6 +231,8 @@ async def create_task(input, context):
         f"{'User' if line['role'] == 'user' else 'AI'}: {line['text']}"
         for line in input.get("conversation", [])
     )
+    if input.get("conversationTruncated", False):
+        transcript += "\n\n(The conversation was shortened.)"
     # e.g. the rendered description, then "Real conversation:" and the transcript.
     task = await find_or_create_task(input, transcript)
 

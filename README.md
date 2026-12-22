@@ -64,7 +64,7 @@ calls these tools itself and must **never** expose them to a model.
 | `intake_get_team_descriptor`          | —                                           | identity, fields, readiness notes, `acceptsAttachments?` | yes      |
 | `intake_validate_definition_of_ready` | `{ draft }`                                 | `{ ready, blockers[], warnings[] }`                 | yes      |
 | `intake_render_ticket`                | `{ draft }`                                 | `{ description, summary? }` — the requester preview | yes      |
-| `intake_create_task`                  | `{ idempotencyKey, draft, requester, attachments?, conversation? }` | `{ task: { id, displayKey, url, location } }`       | yes      |
+| `intake_create_task`                  | `{ idempotencyKey, draft, requester, attachments?, conversation?, conversationTruncated? }` | `{ task: { id, displayKey, url, location } }`       | yes      |
 | `intake_get_task_status`              | `{ taskIds }` (1–50)                        | `{ statuses: [{ taskId, category, label, assignee, lastChangedAt }] }` | no |
 
 - `requester` is `{ userId, email }` (`email` a string or `null`, never absent), resolved by the host from its own records.
@@ -176,7 +176,7 @@ Your department's duties:
 - **Treat `fileName` and `contentType` as the requester's claims**, not as facts
   about the content.
 
-Over HTTP a request body may be at most 16 MB. Files are not part of it, only
+Over HTTP a request body may be at most 32 MB. Files are not part of it, only
 their links.
 
 ### Conversation
@@ -193,10 +193,16 @@ is required:
 | `role` | `user` (the requester) or `assistant` (the intake assistant)            |
 | `text` | 1–20000 characters, exactly as it was sent, line breaks included        |
 
-A malformed `conversation` or item refuses the whole call with `INVALID_INPUT`,
-naming the item and field but never the text. When the host sends none, your
-handler gets an empty list: it has no record of the interview, e.g. because an
-external assistant ran it.
+**The host clips the conversation to these limits; it never fails creation over
+them.** When an interview is longer, the host keeps the first 100 messages, which
+hold the original request, cuts any message over 20000 characters, and sends
+`conversationTruncated: true`. Missing means `false`; your handler always gets a
+boolean. When it is `true`, say on the task that the record is incomplete.
+
+A malformed `conversation`, item or `conversationTruncated` is a host bug and
+refuses the whole call with `INVALID_INPUT`, naming the item and field but never
+the text. When the host sends no conversation, your handler gets an empty list:
+it has no record of the interview, e.g. because an external assistant ran it.
 
 It is not part of the draft, so readiness and the preview never see it. Nothing
 in the descriptor announces it either: a server that ignores it loses nothing.
@@ -206,8 +212,12 @@ createTask: async (input, { signal }) => {
   const transcript = input.conversation
     .map(({ role, text }) => `${role === 'user' ? 'User' : 'AI'}: ${text}`)
     .join('\n\n');
+  const note = input.conversationTruncated
+    ? '\n\n(The conversation was shortened.)'
+    : '';
 
-  // e.g. the rendered description, then "Real conversation:" and the transcript.
+  // e.g. the rendered description, then "Real conversation:", the transcript
+  // and the note.
   const task = await findOrCreateTask(input, transcript, signal);
 
   return { task };
@@ -484,10 +494,14 @@ In a stdio server stdout is the protocol: write diagnostics to stderr.
 2.2 only adds to 2.1. No migration is needed: existing department code compiles
 and runs unchanged, and 2.1 and 2.2 hosts and servers work together.
 
-- `intake_create_task` takes optional `conversation`, the interview verbatim
+- `intake_create_task` takes optional `conversation`, the interview verbatim, and
+  `conversationTruncated`, set when the host shortened it
   ([Conversation](#conversation)); `IConversationLine` is exported.
-- The HTTP transport accepts bodies up to 16 MB instead of 512 KB. The Python
-  transport also raises the MCP library's own 4 MiB ceiling to match.
+- The HTTP transport accepts bodies up to 32 MB instead of 512 KB, enough for
+  every call the contract allows. The Python transport also raises the MCP
+  library's own 4 MiB ceiling to match.
+- A malformed `attachments` value is now refused as "must be a list of at most
+  20 files" instead of "must list at most 20 files".
 
 ## What's new in 2.1
 

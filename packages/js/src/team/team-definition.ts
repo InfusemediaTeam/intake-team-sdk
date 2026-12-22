@@ -72,8 +72,9 @@ export interface ITeamDefinition {
    * `acceptsAttachments` in the descriptor once files are handled.
    *
    * `input.conversation` is always a list here too, empty when the host has no
-   * record of the interview. It is the requester's own words: show it on the
-   * task if useful, but never log it.
+   * record of the interview, and `input.conversationTruncated` says whether the
+   * host shortened it. It is the requester's own words: show it on the task if
+   * useful, but never log it.
    *
    * Throw `TaskError` for a failure the requester should hear about.
    */
