@@ -5,17 +5,16 @@ from __future__ import annotations
 import re
 from typing import Any, cast
 
-from ._contract_input import MAX_ATTACHMENTS, malformed_attachment_field
+from ._attachment_input import to_attachments
 from ._contract_output import is_task_reference, is_task_status
+from ._conversation_input import to_conversation, to_conversation_truncated
 from ._generated import (
     CreateTaskInput,
-    TaskAttachment,
     TaskReference,
     TaskStatus,
     TaskStatusResult,
-    ToolErrorBody,
-    ToolErrorCode,
 )
+from ._task_error import TaskError as TaskError
 from ._text import js_length, non_blank
 from .draft import to_intake_draft
 
@@ -32,26 +31,6 @@ _MAX_TASK_ID_LENGTH = 256
 _MISSING: Any = object()
 
 
-class TaskError(Exception):
-    """
-    A failure a department reports on purpose, e.g. its board refusing the task.
-
-    Raised from `create_task` or `get_task_status`; the server turns it into the
-    contract's error result. The message reaches the requester, so it must not
-    carry credentials, stack traces or an upstream payload. Anything else
-    raised is reported as `INTERNAL` with a generic message.
-    """
-
-    def __init__(self, code: ToolErrorCode, message: str, retryable: bool = False) -> None:
-        super().__init__(message)
-        self.code: ToolErrorCode = code
-        self.message = message
-        self.retryable = retryable
-
-    def to_body(self) -> ToolErrorBody:
-        return {"code": self.code, "message": self.message, "retryable": self.retryable}
-
-
 def to_create_task_input(args: Any) -> CreateTaskInput:
     """
     Reads `intake_create_task` arguments.
@@ -59,7 +38,8 @@ def to_create_task_input(args: Any) -> CreateTaskInput:
     Strict where a draft is lenient: a draft that cannot be read only fails
     readiness, but a task created without a stable key or a requester cannot be
     deduplicated or attributed, so either one refuses the call. So does a
-    malformed attachment: dropping it would lose a file without a word.
+    malformed attachment or conversation line: dropping it would lose a file, or
+    part of the record, without a word.
 
     Raises `TaskError` `INVALID_INPUT`.
     """
@@ -90,55 +70,15 @@ def to_create_task_input(args: Any) -> CreateTaskInput:
         "draft": to_intake_draft(source),
         "requester": {"userId": user_id, "email": email},
         "attachments": (
-            _to_attachments(source["attachments"]) if "attachments" in source else []
+            to_attachments(source["attachments"]) if "attachments" in source else []
+        ),
+        "conversation": (
+            to_conversation(source["conversation"]) if "conversation" in source else []
+        ),
+        "conversationTruncated": to_conversation_truncated(
+            source.get("conversationTruncated", False)
         ),
     }
-
-
-def _to_attachments(value: Any) -> list[TaskAttachment]:
-    """
-    The call's files.
-
-    A refusal says which file and field, never the value, which may be a signed
-    URL. A repeated id is refused too: a department recognises a file it already
-    uploaded by its id, so it would skip the second one.
-    """
-    if not isinstance(value, list) or len(value) > MAX_ATTACHMENTS:
-        raise TaskError("INVALID_INPUT", f"attachments must list at most {MAX_ATTACHMENTS} files")
-
-    attachments: list[TaskAttachment] = []
-    seen: set[str] = set()
-
-    for index, item in enumerate(value):
-        if not isinstance(item, dict):
-            raise TaskError("INVALID_INPUT", f"attachments[{index}] must be an object")
-
-        field = malformed_attachment_field(item)
-
-        if field is not None:
-            raise TaskError(
-                "INVALID_INPUT", f"attachments[{index}].{field} is missing or malformed"
-            )
-
-        if item["id"] in seen:
-            raise TaskError(
-                "INVALID_INPUT", f"attachments[{index}].id repeats an earlier attachment's id"
-            )
-
-        seen.add(item["id"])
-        attachments.append(
-            {
-                "id": item["id"],
-                "fileName": item["fileName"],
-                "contentType": item["contentType"],
-                # JSON Schema counts 1.0 as an integer, as JavaScript does.
-                "sizeBytes": int(item["sizeBytes"]),
-                "downloadUrl": item["downloadUrl"],
-                "expiresAt": item["expiresAt"],
-            }
-        )
-
-    return attachments
 
 
 def to_task_ids(args: Any) -> list[str]:

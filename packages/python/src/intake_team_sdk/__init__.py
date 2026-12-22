@@ -23,6 +23,7 @@ from .contract import (
     RENDER_TICKET_TOOL,
     TOOL_CONTRACTS,
     VALIDATE_DEFINITION_OF_READY_TOOL,
+    ConversationLine,
     CreateTaskInput,
     CreateTaskResult,
     DefinitionOfReadyVerdict,
@@ -66,7 +67,7 @@ from .stdio_transport import run_stdio_team_server
 from .task import TaskError
 from .team import TaskCallContext, TeamDefinition, TeamTool
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "CONTRACT_TOOL_NAMES",
@@ -80,6 +81,7 @@ __all__ = [
     "RENDER_TICKET_TOOL",
     "TOOL_CONTRACTS",
     "VALIDATE_DEFINITION_OF_READY_TOOL",
+    "ConversationLine",
     "CreateTaskInput",
     "CreateTaskResult",
     "DefinitionOfReadyVerdict",

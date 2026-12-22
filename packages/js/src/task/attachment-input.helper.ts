@@ -21,7 +21,7 @@ export function toAttachments(value: unknown): readonly ITaskAttachment[] {
   if (!Array.isArray(value) || value.length > MAX_ATTACHMENTS) {
     throw new TaskError(
       'INVALID_INPUT',
-      `attachments must list at most ${MAX_ATTACHMENTS} files`,
+      `attachments must be a list of at most ${MAX_ATTACHMENTS} files`,
     );
   }
 

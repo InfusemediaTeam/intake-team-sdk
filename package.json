@@ -1,6 +1,6 @@
 {
   "name": "intake-team-sdk",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Toolkit for building intake MCP servers in JavaScript/TypeScript: the JSON Schema wire contract, server creation, transports, service-token authentication and generic draft, readiness and rendering helpers. Its source is in packages/js/; a Python SDK with the same contract lives in packages/python/.",
   "license": "MIT",
   "homepage": "https://github.com/InfusemediaTeam/intake-team-sdk#readme",

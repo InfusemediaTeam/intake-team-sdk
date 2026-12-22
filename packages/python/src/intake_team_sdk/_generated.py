@@ -6,9 +6,9 @@ from __future__ import annotations
 import json
 from typing import Any, Literal, NotRequired, TypedDict
 
-SDK_VERSION = "2.1.0"
+SDK_VERSION = "2.2.0"
 
-CONTRACT_VERSION = "2.1"
+CONTRACT_VERSION = "2.2"
 
 RESERVED_TOOL_PREFIX = "intake_"
 
@@ -110,6 +110,13 @@ class TaskAttachment(TypedDict):
     """ISO-8601 date-time with a time zone, when downloadUrl stops working."""
 
 
+class ConversationLine(TypedDict):
+    """One message of the interview, exactly as it was sent."""
+    role: Literal["user", "assistant"]
+    """Who sent it: the requester or the intake assistant."""
+    text: str
+
+
 class CreateTaskInput(TypedDict):
     idempotencyKey: str
     """Stable for every attempt at one request. A department must return the same task for a key it has already created."""
@@ -117,6 +124,10 @@ class CreateTaskInput(TypedDict):
     requester: TaskRequester
     attachments: NotRequired[list[TaskAttachment]]
     """The files the requester attached; missing means none. Their ids must be unique. The limits are contract ceilings, and a host may enforce lower ones."""
+    conversation: NotRequired[list[ConversationLine]]
+    """The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. The host clips it to these limits rather than fail creation over it: it keeps the first messages, which hold the original request, cuts a longer message, and sets conversationTruncated. It holds personal data: never log it."""
+    conversationTruncated: NotRequired[bool]
+    """Whether the host shortened conversation to fit its limits, dropping later messages or cutting a long one. Missing means false. When true, the task should say the record is incomplete."""
 
 
 class TaskReference(TypedDict):
@@ -589,9 +600,44 @@ TOOL_CONTRACTS: list[dict[str, Any]] = json.loads(
             "$ref": "#/definitions/TaskAttachment"
           },
           "maxItems": 20
+        },
+        "conversation": {
+          "type": "array",
+          "description": "The interview as the requester saw it, verbatim and oldest first, so the task can show what was actually said next to the summary. Missing means the host has no record of it, e.g. when an external assistant ran the interview. The host clips it to these limits rather than fail creation over it: it keeps the first messages, which hold the original request, cuts a longer message, and sets conversationTruncated. It holds personal data: never log it.",
+          "items": {
+            "$ref": "#/definitions/ConversationLine"
+          },
+          "maxItems": 100
+        },
+        "conversationTruncated": {
+          "type": "boolean",
+          "description": "Whether the host shortened conversation to fit its limits, dropping later messages or cutting a long one. Missing means false. When true, the task should say the record is incomplete."
         }
       },
       "definitions": {
+        "ConversationLine": {
+          "type": "object",
+          "description": "One message of the interview, exactly as it was sent.",
+          "required": [
+            "role",
+            "text"
+          ],
+          "properties": {
+            "role": {
+              "type": "string",
+              "description": "Who sent it: the requester or the intake assistant.",
+              "enum": [
+                "user",
+                "assistant"
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            }
+          }
+        },
         "IntakeCoreFields": {
           "type": "object",
           "required": [

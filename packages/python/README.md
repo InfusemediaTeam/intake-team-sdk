@@ -19,7 +19,7 @@ Requires Python 3.11 or later. The only runtime dependency is the official
 From a Git tag (nothing is published to PyPI):
 
 ```sh
-pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.1.0#subdirectory=packages/python"
+pip install "git+https://github.com/InfusemediaTeam/intake-team-sdk.git@v2.2.0#subdirectory=packages/python"
 ```
 
 The package is `intake-team-sdk`; the import is `intake_team_sdk`.
@@ -216,6 +216,34 @@ task; the [root README](../../README.md#attachments) explains why.
 A type checker sees `attachments` as `NotRequired`, so typed code may prefer
 `input.get("attachments", [])`.
 
+## Conversation
+
+New in 2.2. `input["conversation"]` is the interview as the requester saw it, as
+`ConversationLine` dicts: `role` (`"user"` or `"assistant"`) and `text`, verbatim
+and oldest first. It is an empty list when the host has no record of it.
+`input["conversationTruncated"]` is `True` when the host shortened it to fit the
+limits, keeping the first messages; say so on the task. The
+[root README](../../README.md#conversation) has the limits.
+
+```python
+async def create_task(input, context):
+    transcript = "\n\n".join(
+        f"{'User' if line['role'] == 'user' else 'AI'}: {line['text']}"
+        for line in input.get("conversation", [])
+    )
+    if input.get("conversationTruncated", False):
+        transcript += "\n\n(The conversation was shortened.)"
+    # e.g. the rendered description, then "Real conversation:" and the transcript.
+    task = await find_or_create_task(input, transcript)
+
+    return {"task": task}
+```
+
+- It is personal data: show it on the task, but never log it.
+- A long interview can pass your tracker's description limit, such as Jira's
+  32,767 characters. Shorten it or attach it as a file rather than fail the
+  creation over it.
+
 ## What the server does for you
 
 **Tools.** `tools/list` publishes the contract tools with the input and output
@@ -340,6 +368,7 @@ lengths), so both SDKs judge a draft identically.
 root (after `npm install` there) and must not be edited by hand;
 `npm run check:generated` fails when it is stale. The package re-exports
 its `TypedDict`s (`TeamDescriptor`, `IntakeDraft`, `CreateTaskInput`, `TaskAttachment`,
+`ConversationLine`,
 `TaskReference`, `TaskStatusResult`, `ToolErrorBody`, ...), `TOOL_CONTRACTS`,
 and the constants `INTAKE_CONTRACT_VERSION`, `CONTRACT_TOOL_PREFIX`,
 `CONTRACT_TOOL_NAMES`, the tool names, `READ_SCOPE` and `CREATE_SCOPE`.

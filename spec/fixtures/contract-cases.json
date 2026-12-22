@@ -1279,6 +1279,228 @@
       }
     },
     {
+      "name": "create input with a conversation",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversation": [
+          { "role": "assistant", "text": "Hi! What do you need?" },
+          { "role": "user", "text": "The CSV export drops rows since Monday." }
+        ]
+      }
+    },
+    {
+      "name": "create input with an empty conversation",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversation": []
+      }
+    },
+    {
+      "name": "create input whose conversation is not a list",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversation": "The CSV export drops rows."
+      }
+    },
+    {
+      "name": "create input with a malformed conversation line after a valid one",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversation": [
+          { "role": "user", "text": "The CSV export drops rows." },
+          { "role": "user", "text": "" }
+        ]
+      }
+    },
+    {
+      "name": "create input with a shortened conversation",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": true
+      }
+    },
+    {
+      "name": "create input with a conversation that was not shortened",
+      "definition": "CreateTaskInput",
+      "valid": true,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": false
+      }
+    },
+    {
+      "name": "create input whose conversationTruncated is not a boolean",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": "yes"
+      }
+    },
+    {
+      "name": "create input whose conversationTruncated is null",
+      "definition": "CreateTaskInput",
+      "valid": false,
+      "value": {
+        "idempotencyKey": "request-1",
+        "draft": {
+          "core": {
+            "title": "Fix the export",
+            "whatNeeded": null,
+            "urgency": null,
+            "businessValue": null,
+            "approver": null
+          },
+          "fieldValues": {},
+          "requester": { "displayName": "Ada", "department": null }
+        },
+        "requester": { "userId": "user-1", "email": null },
+        "conversationTruncated": null
+      }
+    },
+    {
+      "name": "conversation line from the requester",
+      "definition": "ConversationLine",
+      "valid": true,
+      "value": { "role": "user", "text": "The CSV export drops rows." }
+    },
+    {
+      "name": "conversation line from the assistant, with line breaks and Unicode",
+      "definition": "ConversationLine",
+      "valid": true,
+      "value": { "role": "assistant", "text": "Which report?\n— Ответьте, пожалуйста 🙂" }
+    },
+    {
+      "name": "conversation line with an unknown role",
+      "definition": "ConversationLine",
+      "valid": false,
+      "value": { "role": "system", "text": "You are an intake assistant." }
+    },
+    {
+      "name": "conversation line without a role",
+      "definition": "ConversationLine",
+      "valid": false,
+      "value": { "text": "The CSV export drops rows." }
+    },
+    {
+      "name": "conversation line with empty text",
+      "definition": "ConversationLine",
+      "valid": false,
+      "value": { "role": "user", "text": "" }
+    },
+    {
+      "name": "conversation line without text",
+      "definition": "ConversationLine",
+      "valid": false,
+      "value": { "role": "user" }
+    },
+    {
+      "name": "conversation line whose text is not a string",
+      "definition": "ConversationLine",
+      "valid": false,
+      "value": { "role": "user", "text": 42 }
+    },
+    {
+      "name": "conversation line whose text is null",
+      "definition": "ConversationLine",
+      "valid": false,
+      "value": { "role": "assistant", "text": null }
+    },
+    {
       "name": "descriptor without acceptsAttachments",
       "definition": "TeamDescriptor",
       "valid": true,
