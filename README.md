@@ -207,9 +207,14 @@ it has no record of the interview, e.g. because an external assistant ran it.
 It is not part of the draft, so readiness and the preview never see it. Nothing
 in the descriptor announces it either: a server that ignores it loses nothing.
 
+**A host sends `conversation` only to a server whose descriptor reports
+`contractVersion` 2.2 or later.** A 2.1 server ignores the field, but it still
+refuses bodies over 512 KB, and a long interview well inside these limits is
+bigger than that, so the task would not be created.
+
 ```ts
 createTask: async (input, { signal }) => {
-  const transcript = input.conversation
+  const transcript = (input.conversation ?? [])
     .map(({ role, text }) => `${role === 'user' ? 'User' : 'AI'}: ${text}`)
     .join('\n\n');
   const note = input.conversationTruncated
@@ -492,7 +497,9 @@ In a stdio server stdout is the protocol: write diagnostics to stderr.
 ## What's new in 2.2
 
 2.2 only adds to 2.1. No migration is needed: existing department code compiles
-and runs unchanged, and 2.1 and 2.2 hosts and servers work together.
+and runs unchanged, and 2.1 and 2.2 hosts and servers work together, as long as
+a host sends `conversation` only to a server whose descriptor reports 2.2 or
+later: a 2.1 server refuses bodies over 512 KB.
 
 - `intake_create_task` takes optional `conversation`, the interview verbatim, and
   `conversationTruncated`, set when the host shortened it

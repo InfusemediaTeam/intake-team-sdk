@@ -5,23 +5,16 @@ from __future__ import annotations
 import re
 from typing import Any, cast
 
-from ._contract_input import (
-    MAX_ATTACHMENTS,
-    MAX_CONVERSATION_LINES,
-    malformed_attachment_field,
-    malformed_conversation_line_field,
-)
+from ._attachment_input import to_attachments
 from ._contract_output import is_task_reference, is_task_status
+from ._conversation_input import to_conversation, to_conversation_truncated
 from ._generated import (
-    ConversationLine,
     CreateTaskInput,
-    TaskAttachment,
     TaskReference,
     TaskStatus,
     TaskStatusResult,
-    ToolErrorBody,
-    ToolErrorCode,
 )
+from ._task_error import TaskError as TaskError
 from ._text import js_length, non_blank
 from .draft import to_intake_draft
 
@@ -36,26 +29,6 @@ _MAX_TASK_IDS = 50
 _MAX_TASK_ID_LENGTH = 256
 
 _MISSING: Any = object()
-
-
-class TaskError(Exception):
-    """
-    A failure a department reports on purpose, e.g. its board refusing the task.
-
-    Raised from `create_task` or `get_task_status`; the server turns it into the
-    contract's error result. The message reaches the requester, so it must not
-    carry credentials, stack traces or an upstream payload. Anything else
-    raised is reported as `INTERNAL` with a generic message.
-    """
-
-    def __init__(self, code: ToolErrorCode, message: str, retryable: bool = False) -> None:
-        super().__init__(message)
-        self.code: ToolErrorCode = code
-        self.message = message
-        self.retryable = retryable
-
-    def to_body(self) -> ToolErrorBody:
-        return {"code": self.code, "message": self.message, "retryable": self.retryable}
 
 
 def to_create_task_input(args: Any) -> CreateTaskInput:
@@ -97,103 +70,15 @@ def to_create_task_input(args: Any) -> CreateTaskInput:
         "draft": to_intake_draft(source),
         "requester": {"userId": user_id, "email": email},
         "attachments": (
-            _to_attachments(source["attachments"]) if "attachments" in source else []
+            to_attachments(source["attachments"]) if "attachments" in source else []
         ),
         "conversation": (
-            _to_conversation(source["conversation"]) if "conversation" in source else []
+            to_conversation(source["conversation"]) if "conversation" in source else []
         ),
-        "conversationTruncated": _to_conversation_truncated(
+        "conversationTruncated": to_conversation_truncated(
             source.get("conversationTruncated", False)
         ),
     }
-
-
-def _to_attachments(value: Any) -> list[TaskAttachment]:
-    """
-    The call's files.
-
-    A refusal says which file and field, never the value, which may be a signed
-    URL. A repeated id is refused too: a department recognises a file it already
-    uploaded by its id, so it would skip the second one.
-    """
-    if not isinstance(value, list) or len(value) > MAX_ATTACHMENTS:
-        raise TaskError(
-            "INVALID_INPUT", f"attachments must be a list of at most {MAX_ATTACHMENTS} files"
-        )
-
-    attachments: list[TaskAttachment] = []
-    seen: set[str] = set()
-
-    for index, item in enumerate(value):
-        if not isinstance(item, dict):
-            raise TaskError("INVALID_INPUT", f"attachments[{index}] must be an object")
-
-        field = malformed_attachment_field(item)
-
-        if field is not None:
-            raise TaskError(
-                "INVALID_INPUT", f"attachments[{index}].{field} is missing or malformed"
-            )
-
-        if item["id"] in seen:
-            raise TaskError(
-                "INVALID_INPUT", f"attachments[{index}].id repeats an earlier attachment's id"
-            )
-
-        seen.add(item["id"])
-        attachments.append(
-            {
-                "id": item["id"],
-                "fileName": item["fileName"],
-                "contentType": item["contentType"],
-                # JSON Schema counts 1.0 as an integer, as JavaScript does.
-                "sizeBytes": int(item["sizeBytes"]),
-                "downloadUrl": item["downloadUrl"],
-                "expiresAt": item["expiresAt"],
-            }
-        )
-
-    return attachments
-
-
-def _to_conversation(value: Any) -> list[ConversationLine]:
-    """
-    The call's interview.
-
-    A malformed line refuses the whole call rather than being dropped: a record
-    of what was said is only worth having whole. A refusal names the line and
-    field, never the text, which is the requester's own words.
-    """
-    if not isinstance(value, list) or len(value) > MAX_CONVERSATION_LINES:
-        raise TaskError(
-            "INVALID_INPUT",
-            f"conversation must be a list of at most {MAX_CONVERSATION_LINES} messages",
-        )
-
-    conversation: list[ConversationLine] = []
-
-    for index, item in enumerate(value):
-        if not isinstance(item, dict):
-            raise TaskError("INVALID_INPUT", f"conversation[{index}] must be an object")
-
-        field = malformed_conversation_line_field(item)
-
-        if field is not None:
-            raise TaskError(
-                "INVALID_INPUT", f"conversation[{index}].{field} is missing or malformed"
-            )
-
-        conversation.append({"role": item["role"], "text": item["text"]})
-
-    return conversation
-
-
-def _to_conversation_truncated(value: Any) -> bool:
-    """Whether the host shortened the conversation; `False` when it does not say."""
-    if not isinstance(value, bool):
-        raise TaskError("INVALID_INPUT", "conversationTruncated must be a boolean")
-
-    return value
 
 
 def to_task_ids(args: Any) -> list[str]:
